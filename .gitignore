@@ -1,5 +1,5 @@
 renderer/target/
 .DS_Store
-# written by Herdr when the folder is linked into its home
+# written by `herdr-app check`
 *.d.ts
 jsconfig.json

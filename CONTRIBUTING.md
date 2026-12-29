@@ -2,13 +2,13 @@
 
 ## Run it
 
-Link the folders into Herdr's instead of copying them, and every save reloads the map:
+Install it as the [readme](README.md#install) says. After a change, copy the map in again; Herdr reloads it by itself:
 
 ```bash
-for part in mods/vigil layouts/vigil.json layouts/vigil.svg themes/vigil.json; do
-  ln -sfn "$PWD/$part" ~/.config/herdr-app/$part
-done
+cp -R mods/vigil ~/.config/herdr-app/mods/
 ```
+
+A link to your clone instead of a copy loads too, but Herdr does not notice your saves then.
 
 ## Check it
 
