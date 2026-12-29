@@ -138,12 +138,30 @@ fn main() -> Result<()> {
     for file in fs::read_dir(out).with_context(|| format!("reading {}", out.display()))? {
         let file = file?;
         let name = file.file_name().to_string_lossy().into_owned();
-        if name.ends_with(".png") && !text.contains(&name) && !before.contains(&name) {
+        if is_our_picture(&name) && !text.contains(&name) && !before.contains(&name) {
             fs::remove_file(file.path()).with_context(|| format!("removing {name}"))?;
         }
     }
     println!("{} chunks in {:.1}s", manifest.chunks.len(), began.elapsed().as_secs_f32());
     Ok(())
+}
+
+/// `<what>_v<number>`: a folder of ours. Whatever else is there belongs to the person.
+fn is_version_of(what: &str, name: &str) -> bool {
+    let number = name.strip_prefix(what).and_then(|rest| rest.strip_prefix("_v"));
+    number.is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// A picture of the land by its name: `l0_3_-2_<hash>.png`, `t1_…_v3_….png`, `cloud0s_v8.png`, `sea_v3.png`.
+fn is_our_picture(name: &str) -> bool {
+    let Some(stem) = name.strip_suffix(".png") else { return false };
+    let parts: Vec<&str> = stem.split('_').collect();
+    let numbered =
+        |kind: &str| parts[0].strip_prefix(kind).is_some_and(|n| n.starts_with(|c: char| c.is_ascii_digit()));
+    let hashed = parts.len() == 4 && parts[3].len() == 16 && parts[3].bytes().all(|b| b.is_ascii_hexdigit());
+    let versioned = parts.iter().skip(1).any(|p| is_version_of("", &format!("_{p}")));
+    hashed && (numbered("l") || numbered("f"))
+        || versioned && (parts[0] == "sea" || ["t", "cloud", "glint"].into_iter().any(numbered))
 }
 
 const CREW_VERSION: u32 = 6; // raise it when the people should look different
@@ -272,7 +290,7 @@ fn people(out: &Path, asked: &[String]) -> Result<()> {
     for old in fs::read_dir(out).with_context(|| format!("reading {}", out.display()))? {
         let old = old?;
         let name = old.file_name().to_string_lossy().into_owned();
-        if name.starts_with("crew_v") && !dir.starts_with(&name) {
+        if is_version_of("crew", &name) && !dir.starts_with(&name) {
             fs::remove_dir_all(old.path()).with_context(|| format!("removing {name}"))?;
         }
     }
@@ -491,4 +509,30 @@ fn bake(scene: Scene, out: &Path, ppu: f32) -> Result<Manifest> {
         level = next;
     }
     Ok(m)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_our_own_pictures_and_folders_are_cleared_away() {
+        for ours in [
+            "l0_3_-2_00ff00ff00ff00ff.png",
+            "f01_0_1_0123456789abcdef.png",
+            "t4_a1be2_0_v3_cccd_0.png",
+            "cloud0s_v8.png",
+            "glint1_v3.png",
+            "sea_v3.png",
+        ] {
+            assert!(is_our_picture(ours), "{ours}");
+        }
+        for theirs in
+            ["holiday.png", "trip_v2.png", "logo_v3.png", "l0.png", "sea.png", "cloud_v2.png", "t1.png", "land.json"]
+        {
+            assert!(!is_our_picture(theirs), "{theirs}");
+        }
+        assert!(is_version_of("crew", "crew_v5"));
+        assert!(!is_version_of("crew", "crew_vacation") && !is_version_of("crew", "crew_v"));
+    }
 }

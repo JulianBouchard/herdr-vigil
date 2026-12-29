@@ -15,21 +15,21 @@ jobs:
     permissions: { contents: read }
     defaults: { run: { working-directory: renderer } }
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - run: rustup target add ${{ matrix.target }}
       - run: cargo build --release --locked --target ${{ matrix.target }}
       - name: it draws somebody
         run: target/${{ matrix.target }}/release/vigil-bake crew "$RUNNER_TEMP/drawn" 0-0
       - run: mkdir out && cp target/${{ matrix.target }}/release/vigil-bake "out/vigil-bake-${{ matrix.target }}" && echo "${{ matrix.machine }}" > "out/${{ matrix.target }}.machine"
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with: { name: "${{ matrix.target }}", path: renderer/out/ }
   release:
     needs: build
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
         with: { path: files, merge-multiple: true }
       - run: node tools/pin-renderer.mjs files "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/" > renderer.json
       - run: gh release create "$GITHUB_REF_NAME" --title "Renderer ${GITHUB_REF_NAME#renderer-}" --notes "The program that paints Vigil's land and people. The map offers it by itself." files/vigil-bake-* renderer.json renderer/THIRD-PARTY.md

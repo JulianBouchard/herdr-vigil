@@ -100,7 +100,7 @@ pub fn wilds(out: &Path) -> Result<()> {
     for old in fs::read_dir(out).with_context(|| format!("reading {}", out.display()))? {
         let old = old?;
         let name = old.file_name().to_string_lossy().into_owned();
-        if name.starts_with("wilds_v") && !dir.starts_with(&name) {
+        if crate::is_version_of("wilds", &name) && !dir.starts_with(&name) {
             fs::remove_dir_all(old.path()).with_context(|| format!("removing {name}"))?;
         }
     }
