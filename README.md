@@ -57,7 +57,7 @@ A key of your own for one kind of agent: `"cmd-shift-t": "vigil.new_codex"`, wit
 ## Working on it
 
 ```bash
-node --test tests/                      # the map, against a stand-in for Herdr (Node 24)
+node --test "tests/*.test.mjs"          # the map, against a stand-in for Herdr (Node 24)
 herdr-app check mods/vigil              # loads it in the real one
 cd renderer && cargo test --release
 ```
