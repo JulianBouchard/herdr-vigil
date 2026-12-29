@@ -1,5 +1,5 @@
 // What moves on the map (moving.js): drawings that take turns, and the films that go round.
-//   node --test tests/
+//   node --test "tests/*.test.mjs"
 import { registerHooks } from "node:module";
 import { test } from "node:test";
 import assert from "node:assert/strict";

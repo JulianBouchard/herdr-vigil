@@ -1,5 +1,5 @@
 // The borders' own view (under.js): it draws when what it shows changes, and in pieces when that is a lot.
-//   node --test tests/
+//   node --test "tests/*.test.mjs"
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

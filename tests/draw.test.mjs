@@ -1,6 +1,6 @@
 // Vigil multiplayer, the view's looks (draw.js, gpui stubbed): an asleep player at every zoom band, and the
 // collision road quiet until one of its ends is selected or pointed at.
-//   node --test tests/
+//   node --test "tests/*.test.mjs"
 import { registerHooks } from "node:module";
 import { test } from "node:test";
 import assert from "node:assert/strict";

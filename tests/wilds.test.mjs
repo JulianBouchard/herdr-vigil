@@ -1,6 +1,6 @@
 // The Cinders on the map: where the monsters stand (wilds.js), how they read (cinders.js) and what a click does
 // (main.js), with herdr and gpui stubbed. The numbers are atlas's (tests/test_tickets.py).
-//   node --test tests/
+//   node --test "tests/*.test.mjs"
 import { registerHooks } from "node:module";
 import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";

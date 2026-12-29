@@ -1,6 +1,6 @@
 // The Cinders' panels (horde.js, gpui stubbed): atlas's numbers as they are, each tab's tickets in order,
 // clicks reaching the view, the empty and stale states, a low window.
-//   node --test tests/
+//   node --test "tests/*.test.mjs"
 import { registerHooks } from "node:module";
 import { test } from "node:test";
 import assert from "node:assert/strict";

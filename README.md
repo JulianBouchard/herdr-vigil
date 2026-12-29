@@ -29,7 +29,7 @@ To remove it, switch back and delete `layouts/vigil.*`, `mods/vigil`, `themes/vi
 
 ## Paint the landscape?
 
-At first the map is flat hexes. The mountains, the sea and the characters are painted on your computer by a small program (`renderer/`, Rust, 1.7 MB). Vigil asks before it fetches it from this repository's releases and keeps it only if its checksum is the one in `mods/vigil/renderer.json`. Say no and the map works the same, flat.
+At first the map is flat hexes. The mountains, the sea and the characters are painted on your computer by a small program (`renderer/`, Rust, under 2 MB). Vigil asks before it fetches it from this repository's releases and keeps it only if its checksum is the one in `mods/vigil/renderer.json`. Say no and the map works the same, flat.
 
 To build it yourself instead:
 

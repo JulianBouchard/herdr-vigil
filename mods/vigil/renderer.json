@@ -1,0 +1,21 @@
+{
+  "version": "renderer-1",
+  "from": "https://github.com/JulianBouchard/herdr-vigil/releases/download/renderer-1/",
+  "files": {
+    "Darwin arm64": {
+      "name": "vigil-bake-aarch64-apple-darwin",
+      "sha256": "6b7c4d9f023a8ee603578833de8be0fe660d404407a6b196eb870fce6e22ed60",
+      "bytes": 1376416
+    },
+    "Linux aarch64": {
+      "name": "vigil-bake-aarch64-unknown-linux-musl",
+      "sha256": "1bfaea29a139bab8543ba7044e9aadcc5d377635f93248cde99ec139d91dfce9",
+      "bytes": 1639904
+    },
+    "Linux x86_64": {
+      "name": "vigil-bake-x86_64-unknown-linux-musl",
+      "sha256": "421d9d489b3dd8c45b93df29a0a3a829f87dfbea0299e764f24a61c566a22db0",
+      "bytes": 1799544
+    }
+  }
+}

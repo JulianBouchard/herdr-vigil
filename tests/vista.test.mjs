@@ -1,5 +1,5 @@
 // The landscape's scene (scene.js) and the units' banners (units.js), gpui stubbed.
-//   node --test tests/
+//   node --test "tests/*.test.mjs"
 import { registerHooks } from "node:module";
 import { test } from "node:test";
 import assert from "node:assert/strict";

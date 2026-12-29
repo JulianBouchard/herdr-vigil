@@ -1,5 +1,5 @@
 // Vigil multiplayer: the model's pure functions, on the fixtures in ./fixtures.
-//   node --test tests/
+//   node --test "tests/*.test.mjs"
 // world.json: ada (this player, sharing every region of her own map, the Landing and the Fallows as her map
 // first pins them) and three others: bram (two devices, one online), cleo (offline: asleep) and dov (presence
 // level: a device and nothing else). signals.json: one collision, ada's "Rework search ranking" with bram's

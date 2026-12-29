@@ -1,6 +1,6 @@
 // Vigil multiplayer in the view (main.js), with herdr and gpui stubbed (./stubs): reading the shared
 // folder, keeping the last good world, the "Not a conflict" action file, and the read-only guards.
-//   node --test tests/
+//   node --test "tests/*.test.mjs"
 import { registerHooks } from "node:module";
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";

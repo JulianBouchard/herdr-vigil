@@ -1,5 +1,5 @@
 // Where region and island names stand (titles.js).
-//   node --test tests/
+//   node --test "tests/*.test.mjs"
 import { test } from "node:test";
 import assert from "node:assert/strict";
 const { clearPlates, placeNames, slideIn, spotAt, spotsFor } = await import("../mods/vigil/titles.js");

@@ -1,5 +1,5 @@
 // The map without atlas (alone.js): the snapshot from Herdr's own data, the arrangement in map.json, and the
-// view starting on it. herdr and gpui are stubbed (./stubs).   node --test tests/
+// view starting on it. herdr and gpui are stubbed (./stubs).   node --test "tests/*.test.mjs"
 import { registerHooks } from "node:module";
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
