@@ -12,7 +12,11 @@ const SUN_LIGHT: Rgb = [2.55, 2.22, 1.72];
 const SKY_LIGHT: Rgb = [0.50, 0.62, 0.82];
 const TALLEST: f32 = 1.35;
 
-pub struct Image { pub w: usize, pub h: usize, pub rgba: Vec<u8> }
+pub struct Image {
+    pub w: usize,
+    pub h: usize,
+    pub rgba: Vec<u8>,
+}
 
 /// The land within a rectangle of the drawn map: (x, y) its top left, `size` its width and height.
 pub fn chunk(land: &Land, tilt: f32, x: f32, y: f32, size: f32, ppu: f32) -> Option<Image> {
@@ -34,10 +38,12 @@ pub fn chunk(land: &Land, tilt: f32, x: f32, y: f32, size: f32, ppu: f32) -> Opt
     let mut film = vec![[0.0f32; 4]; n * n];
     par::columns(&mut film, n, |cx, out| {
         let ix = (first + cx).min(g.cols - 2);
-        column(&g, &sky, &dark, ix, out, View { site: None, glow: false }, |iy, h| ((g.y0 + iy as f32 / res) * tilt - h * rise - y) * res);
+        column(&g, &sky, &dark, ix, out, View { site: None, glow: false }, |iy, h| {
+            ((g.y0 + iy as f32 / res) * tilt - h * rise - y) * res
+        });
     });
     let image = develop(&film, px, SS);
-    image.rgba.chunks_exact(4).any(|p| p[3] > 0).then_some(image)
+    image.rgba.as_chunks::<4>().0.iter().any(|p| p[3] > 0).then_some(image)
 }
 
 /// A settlement's sprite and, for the dark, its lit windows. The hex's middle is at (LEFT, UP) of SPAN.
@@ -52,7 +58,9 @@ pub fn town(t: Town, tilt: f32, ppu: f32) -> (Image, Image) {
     let mut g = Grid::site(-LEFT - 0.3, -UP / tilt - 0.3, SPAN + 0.5, SPAN / tilt + 0.8, res, GROUND, lin(0xb3915f));
     stamps::town(&mut g, t);
     for p in &mut g.at {
-        if p.h > GROUND { p.lake = -9.0 } // built on: opaque
+        if p.h > GROUND {
+            p.lake = -9.0
+        } // built on: opaque
     }
     let sky = g.sky();
     let dark = shadows(&g);
@@ -62,12 +70,15 @@ pub fn town(t: Town, tilt: f32, ppu: f32) -> (Image, Image) {
         let mut film = vec![[0.0f32; 4]; n * n];
         par::columns(&mut film, n, |cx, out| {
             let ix = (first + cx).min(g.cols - 2);
-            column(&g, &sky, &dark, ix, out, View { site: Some((t.level, GROUND)), glow }, |iy, h| ((g.y0 + iy as f32 / res) * tilt - (h - GROUND) * rise + UP) * res);
+            column(&g, &sky, &dark, ix, out, View { site: Some((t.level, GROUND)), glow }, |iy, h| {
+                ((g.y0 + iy as f32 / res) * tilt - (h - GROUND) * rise + UP) * res
+            });
         });
         film
     };
     let mut lit = shoot(true);
-    if t.level == 0 { // a camp has a fire, not windows
+    if t.level == 0 {
+        // a camp has a fire, not windows
         let (fx, fy) = ((stamps::FIRE.0 + LEFT) * res, (stamps::FIRE.1 * tilt - 0.03 + UP) * res);
         let r = 0.035 * res;
         for x in (fx - r) as usize..(fx + r) as usize {
@@ -123,17 +134,16 @@ fn shrink_into(p: &Image, out: &mut Image, ox: usize, oy: usize) {
             for (a, b) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
                 let q = ((y * 2 + b) * p.w + x * 2 + a) * 4;
                 let alpha = u32::from(p.rgba[q + 3]);
-                for k in 0..3 {
-                    s[k] += u32::from(p.rgba[q + k]) * alpha;
+                for (sum, colour) in s.iter_mut().zip(&p.rgba[q..q + 3]) {
+                    *sum += u32::from(*colour) * alpha;
                 }
                 s[3] += alpha;
             }
             let o = ((oy + y) * out.w + ox + x) * 4;
             if s[3] > 0 {
-                for k in 0..3 {
-                    out.rgba[o + k] = (s[k] / s[3]) as u8;
-                }
-                out.rgba[o + 3] = (s[3] / 4) as u8;
+                let [r, g, b, alpha] = s;
+                let pixel = [r / alpha, g / alpha, b / alpha, alpha / 4];
+                out.rgba[o..o + 4].copy_from_slice(&pixel.map(|v| v as u8));
             }
         }
     }
@@ -195,7 +205,15 @@ struct View {
     glow: bool,
 }
 
-fn column(g: &Grid, sky: &[f32], dark: &[f32], ix: usize, out: &mut [[f32; 4]], view: View, row_of: impl Fn(usize, f32) -> f32) {
+fn column(
+    g: &Grid,
+    sky: &[f32],
+    dark: &[f32],
+    ix: usize,
+    out: &mut [[f32; 4]],
+    view: View,
+    row_of: impl Fn(usize, f32) -> f32,
+) {
     let rows = g.rows;
     let at = |ix: usize, iy: usize| &g.at[ix * rows + iy];
     let n = out.len() as isize;
@@ -227,7 +245,9 @@ fn column(g: &Grid, sky: &[f32], dark: &[f32], ix: usize, out: &mut [[f32; 4]], 
         }
         let r = row_of(iy, h).floor() as isize;
         if r < top {
-            let (c, a) = if p.h < 0.0 { water(p, x, y, shade_at(0.0)) } else {
+            let (c, a) = if p.h < 0.0 {
+                water(p, x, y, shade_at(0.0))
+            } else {
                 let k = g.res * 0.5;
                 let (dx, dy) = ((at(ix + 1, iy).h - at(left, iy).h) * k, (at(ix, iy + 1).h - at(ix, iy - 1).h) * k);
                 let (dx, dy) = (dx.clamp(-2.4, 2.4), dy.clamp(-2.4, 2.4));
@@ -270,7 +290,9 @@ fn column(g: &Grid, sky: &[f32], dark: &[f32], ix: usize, out: &mut [[f32; 4]], 
 
 fn window(p: &Point, x: f32, t: f32, climb: f32) -> bool {
     match p.wall {
-        Wall::Plaster => (0.36..0.74).contains(&t) && (0.34..0.72).contains(&(x * 34.0).rem_euclid(1.0)) && climb > 0.04,
+        Wall::Plaster => {
+            (0.36..0.74).contains(&t) && (0.34..0.72).contains(&(x * 34.0).rem_euclid(1.0)) && climb > 0.04
+        }
         Wall::Stone => climb > 0.16 && (0.62..0.78).contains(&t) && (0.36..0.64).contains(&(x * 24.0).rem_euclid(1.0)),
         _ => false,
     }
@@ -285,7 +307,13 @@ fn face(p: &Point, x: f32, z: f32, t: f32, climb: f32, shade: f32) -> Rgb {
         Wall::Cloth => lit(scale(p.c, 0.85), l),
         Wall::Plaster => {
             let beam = (x * 34.0).rem_euclid(1.0) < 0.10 || t > 0.90;
-            let c = if window(p, x, t, climb) { lin(0x4a3b2c) } else if beam { lin(0x7b5a3c) } else { lin(0xefe4cb) };
+            let c = if window(p, x, t, climb) {
+                lin(0x4a3b2c)
+            } else if beam {
+                lin(0x7b5a3c)
+            } else {
+                lin(0xefe4cb)
+            };
             lit(c, scale(l, 1.25))
         }
         Wall::Stone => {
@@ -294,14 +322,20 @@ fn face(p: &Point, x: f32, z: f32, t: f32, climb: f32, shade: f32) -> Rgb {
                 return lit(lin(0x3d3226), l);
             }
             let joint = (z * 46.0).fract() < 0.16 || (x * 30.0 + course * 0.5).rem_euclid(1.0) < 0.10;
-            lit(scale(lin(0xd2c8b2), if joint { 0.70 } else { 0.92 + 0.10 * noise(x * 40.0, z * 60.0, 91) }), scale(l, 1.2))
+            lit(
+                scale(lin(0xd2c8b2), if joint { 0.70 } else { 0.92 + 0.10 * noise(x * 40.0, z * 60.0, 91) }),
+                scale(l, 1.2),
+            )
         }
         Wall::Marble => lit(lin(0xe9e1cf), scale(l, 1.25)),
         Wall::Basalt => {
             // the columns' upright facets, and a crack across now and then
             let facet = (x * 27.0 + 0.35 * noise(x * 9.0, 0.0, 317)).rem_euclid(1.0);
             let joint = facet < 0.14 || noise(x * 30.0, z * 38.0, 318) > 0.55;
-            let c = lit(scale(p.c, if joint { 0.34 } else { (0.50 + 0.55 * t) * (1.15 - 0.50 * facet) }), [l[0] * 1.35, l[1] * 1.12, l[2]]);
+            let c = lit(
+                scale(p.c, if joint { 0.34 } else { (0.50 + 0.55 * t) * (1.15 - 0.50 * facet) }),
+                [l[0] * 1.35, l[1] * 1.12, l[2]],
+            );
             cinder::glow(c, p.fire * (1.0 - smooth(0.05, 0.55, t)))
         }
     }
@@ -313,9 +347,17 @@ fn water(p: &Point, x: f32, y: f32, shade: f32) -> (Rgb, f32) {
     let lake = p.lake > -0.12 && p.sea > 0.05;
     let n = noise(x * 5.0, y * 11.0, 92) + 0.5 * noise(x * 13.0, y * 27.0, 93);
     let ripple = 1.0 + 0.10 * n;
-    let (near, mid, far) = if lake { (lin(0x6cc6bd), lin(0x2f8fa3), lin(0x1f6c8c)) } else { (lin(0x86dccb), lin(0x39a9b4), lin(0x1d6a90)) };
+    let (near, mid, far) = if lake {
+        (lin(0x6cc6bd), lin(0x2f8fa3), lin(0x1f6c8c))
+    } else {
+        (lin(0x86dccb), lin(0x39a9b4), lin(0x1d6a90))
+    };
     let burnt = smooth(0.20, 0.65, p.ash);
-    let (near, mid, far) = if burnt > 0.0 { (mix(near, lin(0x1c3440), burnt), mix(mid, lin(0x22607a), burnt), far) } else { (near, mid, far) };
+    let (near, mid, far) = if burnt > 0.0 {
+        (mix(near, lin(0x1c3440), burnt), mix(mid, lin(0x22607a), burnt), far)
+    } else {
+        (near, mid, far)
+    };
     let d = depth + 0.012 * fbm(x * 6.0, y * 6.0, 94, 2);
     let mut c = mix(mix(near, mid, smooth(0.01, 0.13, d)), far, smooth(0.10, 0.42, d));
     c = mix(mix(p.c, near, 0.45), c, smooth(0.0, 0.035, d));

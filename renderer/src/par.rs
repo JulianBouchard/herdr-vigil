@@ -18,11 +18,13 @@ pub fn columns<T: Send>(data: &mut [T], rows: usize, f: impl Fn(usize, &mut [T])
     let queue = std::sync::Mutex::new(data.chunks_mut(block * rows).enumerate());
     std::thread::scope(|s| {
         for _ in 0..threads {
-            s.spawn(|| loop {
-                let next = queue.lock().ok().and_then(|mut q| q.next());
-                let Some((b, part)) = next else { break };
-                for (i, col) in part.chunks_mut(rows).enumerate() {
-                    f(b * block + i, col);
+            s.spawn(|| {
+                loop {
+                    let next = queue.lock().ok().and_then(|mut q| q.next());
+                    let Some((b, part)) = next else { break };
+                    for (i, col) in part.chunks_mut(rows).enumerate() {
+                        f(b * block + i, col);
+                    }
                 }
             });
         }

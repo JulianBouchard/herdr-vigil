@@ -7,7 +7,9 @@ use std::f32::consts::{PI, TAU};
 
 /// A clear spot of dry ground, and its height.
 fn ground(g: &Grid, x: f32, y: f32) -> Option<f32> {
-    g.height_at(x, y).filter(|p| p.sea > 0.17 && p.lake < -0.12 && p.wall == Wall::Same && p.ash > 0.5 && p.h < 0.4).map(|p| p.h)
+    g.height_at(x, y)
+        .filter(|p| p.sea > 0.17 && p.lake < -0.12 && p.wall == Wall::Same && p.ash > 0.5 && p.h < 0.4)
+        .map(|p| p.h)
 }
 
 /// One great thing to a hex, chosen by its seed, and small litter around it. Never on a hex someone stands on.
@@ -117,7 +119,9 @@ fn pool(g: &mut Grid, home: (f32, f32), d: &mut Dice) {
     let (ca, sa) = (turn.cos(), turn.sin());
     let shape = move |dx: f32, dy: f32| {
         let (u, v) = (dx * ca + dy * sa, dy * ca - dx * sa);
-        (u / rx).hypot(v / ry) + 0.30 * noise((x + dx) * 7.0, (y + dy) * 7.0, 320) + 0.10 * noise((x + dx) * 19.0, (y + dy) * 19.0, 321)
+        (u / rx).hypot(v / ry)
+            + 0.30 * noise((x + dx) * 7.0, (y + dy) * 7.0, 320)
+            + 0.10 * noise((x + dx) * 19.0, (y + dy) * 19.0, 321)
     };
     let reach = rx * 1.9;
     g.each(x, y, reach, |dx, dy, p: &mut Point| {
@@ -127,7 +131,11 @@ fn pool(g: &mut Grid, home: (f32, f32), d: &mut Dice) {
         let q = shape(dx, dy);
         let (wx, wy) = (x + dx, y + dy);
         if q < 1.0 {
-            let skin = smooth(0.02, 0.30, noise(wx * 11.0, wy * 13.0, 322) + 0.5 * noise(wx * 27.0, wy * 27.0, 323) + 0.45 * (q - 0.55));
+            let skin = smooth(
+                0.02,
+                0.30,
+                noise(wx * 11.0, wy * 13.0, 322) + 0.5 * noise(wx * 27.0, wy * 27.0, 323) + 0.45 * (q - 0.55),
+            );
             p.h = z - 0.012 + 0.005 * skin;
             p.c = lin(0x1c1216);
             p.fire = (0.90 + 0.10 * noise(wx * 23.0, wy * 23.0, 324) - 0.16 * q) * (1.0 - skin) + 0.30 * skin;
@@ -169,7 +177,9 @@ fn run(g: &mut Grid, home: (f32, f32), (x, y): (f32, f32), a: f32, long: f32, d:
         if !(0.0..1.0).contains(&t) || rx * ca + ry * sa < 0.0 {
             return;
         }
-        let off = (ry * ca - rx * sa - bend * (t * 7.0 + phase).sin() * t.sqrt() + 0.030 * noise(wx * 9.0, wy * 9.0, 343)).abs();
+        let off = (ry * ca - rx * sa - bend * (t * 7.0 + phase).sin() * t.sqrt()
+            + 0.030 * noise(wx * 9.0, wy * 9.0, 343))
+        .abs();
         let wide = 0.048 * (1.0 - 0.75 * t) * (1.0 + 0.45 * noise(wx * 13.0, wy * 13.0, 344));
         if off < wide {
             let crust = smooth(0.15, 0.45, noise(wx * 24.0, wy * 24.0, 345) + 0.5 * off / wide + 0.5 * t - 0.45);
@@ -232,7 +242,8 @@ fn stump(g: &mut Grid, x: f32, y: f32, size: f32, d: &mut Dice) {
         let (long, lift) = (d.span(0.05, 0.10) * size, tall * d.span(0.35, 0.60));
         g.hang(x + side * long / 2.0, y, long / 2.0 + 0.004, |dx, dy| {
             let along = (dx * side + long / 2.0) / long;
-            (dy.abs() < 0.009 && (0.0..1.0).contains(&along)).then(|| (z + lift + along.powf(1.6) * 0.13 * size, 0.020 + 0.035 * along, char, 1.1))
+            (dy.abs() < 0.009 && (0.0..1.0).contains(&along))
+                .then(|| (z + lift + along.powf(1.6) * 0.13 * size, 0.020 + 0.035 * along, char, 1.1))
         });
     }
 }
@@ -256,7 +267,9 @@ fn ribs(g: &mut Grid, x: f32, y: f32, d: &mut Dice) {
     let (ca, sa) = (a.cos(), a.sin());
     let Some(z) = ground(g, x, y) else { return };
     let bone_c: Rgb = lin(BONE);
-    g.tint(x, y, 0.36, lin(0x74737c), |dx, dy| 0.7 * (1.0 - smooth(0.12, 0.36, dx.hypot(dy) + 0.09 * noise((x + dx) * 9.0, (y + dy) * 9.0, 330))));
+    g.tint(x, y, 0.36, lin(0x74737c), |dx, dy| {
+        0.7 * (1.0 - smooth(0.12, 0.36, dx.hypot(dy) + 0.09 * noise((x + dx) * 9.0, (y + dy) * 9.0, 330)))
+    });
     for k in 0..5 {
         let s = -0.25 + k as f32 * 0.115;
         let size = 1.0 - 0.13 * (k as f32 - 1.5).abs();
@@ -267,7 +280,10 @@ fn ribs(g: &mut Grid, x: f32, y: f32, d: &mut Dice) {
             let (along, across) = (dx * ca + dy * sa, dy * ca - dx * sa);
             let u = across / wide;
             // bowed back toward the tail
-            if u.abs() > 1.0 || u * (if sa > 0.0 { -1.0 } else { 1.0 }) > broken || (along + 0.040 * u * u).abs() > 0.014 {
+            if u.abs() > 1.0
+                || u * (if sa > 0.0 { -1.0 } else { 1.0 }) > broken
+                || (along + 0.040 * u * u).abs() > 0.014
+            {
                 return None;
             }
             let h = (1.0 - u * u).sqrt();
@@ -276,7 +292,8 @@ fn ribs(g: &mut Grid, x: f32, y: f32, d: &mut Dice) {
     }
     g.stamp(x, y, 0.35, |dx, dy| {
         let (along, across) = (dx * ca + dy * sa, dy * ca - dx * sa);
-        (across.abs() < 0.018 && along.abs() < 0.31).then(|| (z + 0.020 + 0.009 * (along * 95.0).sin().abs(), scale(bone_c, 0.85), Wall::Same))
+        (across.abs() < 0.018 && along.abs() < 0.31)
+            .then(|| (z + 0.020 + 0.009 * (along * 95.0).sin().abs(), scale(bone_c, 0.85), Wall::Same))
     });
     // the skull at the head, turned to the viewer
     let (hx, hy) = (x + ca * 0.41 * sa.signum(), y + sa * 0.41 * sa.signum());
@@ -296,7 +313,8 @@ fn ribs(g: &mut Grid, x: f32, y: f32, d: &mut Dice) {
     for side in [-1.0, 1.0] {
         g.hang(hx + side * 0.10, hy - 0.02, 0.066, |dx, dy| {
             let u = dx * side / 0.062;
-            (dy.abs() < 0.013 && u.abs() < 1.0).then(|| (zh + 0.09 + 0.065 * (u + 1.0) * (u + 1.0) / 4.0, 0.016, scale(bone_c, 0.9), 0.9))
+            (dy.abs() < 0.013 && u.abs() < 1.0)
+                .then(|| (zh + 0.09 + 0.065 * (u + 1.0) * (u + 1.0) / 4.0, 0.016, scale(bone_c, 0.9), 0.9))
         });
     }
 }
@@ -318,7 +336,15 @@ fn vent(g: &mut Grid, x: f32, y: f32, d: &mut Dice) {
         let h = if throat { z + 0.015 } else { z + 0.145 * (1.0 - q) / 0.66 };
         let streak = noise(dy.atan2(dx) * 7.0, q * 2.0, 333);
         p.h = p.h.max(h);
-        p.c = if throat { lin(0x140d0e) } else { mix(lin(0x36313a), mix(lin(0x8d7a45), lin(0x8b8785), smooth(-0.2, 0.3, streak)), smooth(0.80, 0.36, q) * (0.6 + streak)) };
+        p.c = if throat {
+            lin(0x140d0e)
+        } else {
+            mix(
+                lin(0x36313a),
+                mix(lin(0x8d7a45), lin(0x8b8785), smooth(-0.2, 0.3, streak)),
+                smooth(0.80, 0.36, q) * (0.6 + streak),
+            )
+        };
         p.fire = if throat { 0.90 * (1.0 - smooth(0.10, 0.34, q)) } else { 0.0 };
     });
     for _ in 0..3 {
@@ -334,13 +360,21 @@ fn log(g: &mut Grid, x: f32, y: f32, a: f32, long: f32) {
     g.stamp(x, y, long + 0.04, |dx, dy| {
         let (u, v) = (dx * ca + dy * sa, (dy * ca - dx * sa) / 0.034);
         let round = 1.0 - v * v;
-        (u.abs() < long && round > 0.0).then(|| (z + 0.050 * round.sqrt(), scale(lin(0x3a3236), 0.7 + 0.6 * round + 0.5 * noise(u * 60.0, v * 3.0, 342)), Wall::Same))
+        (u.abs() < long && round > 0.0).then(|| {
+            (
+                z + 0.050 * round.sqrt(),
+                scale(lin(0x3a3236), 0.7 + 0.6 * round + 0.5 * noise(u * 60.0, v * 3.0, 342)),
+                Wall::Same,
+            )
+        })
     });
 }
 
 /// What is left of a wood.
 fn grove(g: &mut Grid, x: f32, y: f32, d: &mut Dice) {
-    g.tint(x, y, 0.55, lin(0x6a6872), |dx, dy| 0.75 * (1.0 - smooth(0.18, 0.55, dx.hypot(dy) + 0.14 * noise((x + dx) * 6.0, (y + dy) * 6.0, 340))));
+    g.tint(x, y, 0.55, lin(0x6a6872), |dx, dy| {
+        0.75 * (1.0 - smooth(0.18, 0.55, dx.hypot(dy) + 0.14 * noise((x + dx) * 6.0, (y + dy) * 6.0, 340)))
+    });
     for _ in 0..2 {
         let (lx, ly) = (x + d.span(-0.3, 0.3), y + d.span(-0.2, 0.3));
         log(g, lx, ly, d.span(-0.7, 0.7), d.span(0.11, 0.17));

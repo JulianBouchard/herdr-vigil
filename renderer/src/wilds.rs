@@ -16,13 +16,33 @@ const FILM_PX: [usize; 3] = [400, 200, 100];
 const CROP: [usize; 4] = [6, 7, 96, 88];
 /// How the map finds a picture: `<dir><name>-<size index>.png`; feet stand `foot` down it, the crater's rim is `rim` down.
 #[derive(Serialize)]
-struct Wilds { version: u32, dir: String, sizes: [usize; 4], span: f32, foot: f32, film: Film, volcano: Peak }
+struct Wilds {
+    version: u32,
+    dir: String,
+    sizes: [usize; 4],
+    span: f32,
+    foot: f32,
+    film: Film,
+    volcano: Peak,
+}
 /// A film is `n` drawings on top of each other, the first at the bottom. Each is this share of its square, which is
 /// `sizes` wide before the crop.
 #[derive(Serialize)]
-struct Film { n: usize, left: f32, top: f32, w: f32, h: f32, sizes: [usize; 3] }
+struct Film {
+    n: usize,
+    left: f32,
+    top: f32,
+    w: f32,
+    h: f32,
+    sizes: [usize; 3],
+}
 #[derive(Serialize)]
-struct Peak { span: f32, foot: f32, rim: f32, sizes: [usize; 4] }
+struct Peak {
+    span: f32,
+    foot: f32,
+    rim: f32,
+    sizes: [usize; 4],
+}
 
 fn save_all(into: &Path, name: &str, sizes: &[usize], draw: impl FnOnce(usize) -> Image) -> Result<()> {
     if into.join(format!("{name}-{}.png", sizes.len() - 1)).exists() {
@@ -51,10 +71,19 @@ fn film(drawings: &[Thing], px: usize) -> Image {
 
 pub fn wilds(out: &Path) -> Result<()> {
     let dir = format!("wilds_v{VERSION}/");
-    let volcano = Peak { span: beasts::VOLCANO_SPAN, foot: beasts::VOLCANO_FOOT, rim: beasts::VOLCANO_RIM, sizes: PEAK_PX };
+    let volcano =
+        Peak { span: beasts::VOLCANO_SPAN, foot: beasts::VOLCANO_FOOT, rim: beasts::VOLCANO_RIM, sizes: PEAK_PX };
     let [left, top, w, h] = CROP.map(|v| v as f32 / FILM_PX[2] as f32);
     let strip = Film { n: beasts::BEATS, left, top, w, h, sizes: FILM_PX };
-    let text = serde_json::to_string(&Wilds { version: VERSION, dir: dir.clone(), sizes: PX, span: beasts::SPAN, foot: beasts::FOOT, film: strip, volcano })?;
+    let text = serde_json::to_string(&Wilds {
+        version: VERSION,
+        dir: dir.clone(),
+        sizes: PX,
+        span: beasts::SPAN,
+        foot: beasts::FOOT,
+        film: strip,
+        volcano,
+    })?;
     let list = out.join("wilds.json");
     if fs::read_to_string(&list).is_ok_and(|before| before == text) {
         return Ok(());
@@ -88,9 +117,13 @@ fn touches(i: &Image) -> bool {
 /// Every film, one row each; then the stills and the sleepers, the camp and the volcano.
 pub fn sheet(out: &Path, part: &str, px: usize) -> Result<()> {
     let wide = beasts::BEATS;
-    let all: Vec<(String, Option<Thing>)> = beasts::films().into_iter().flat_map(|(name, drawings)| drawings.map(|what| (name.clone(), Some(what))))
+    let all: Vec<(String, Option<Thing>)> = beasts::films()
+        .into_iter()
+        .flat_map(|(name, drawings)| drawings.map(|what| (name.clone(), Some(what))))
         .chain(beasts::every().into_iter().map(|(name, what)| (name, Some(what))))
-        .chain(beasts::PEAKS.map(|name| (name.to_string(), None))).filter(|(name, _)| name.contains(part)).collect();
+        .chain(beasts::PEAKS.map(|name| (name.to_string(), None)))
+        .filter(|(name, _)| name.contains(part))
+        .collect();
     anyhow::ensure!(!all.is_empty(), "nothing is called {part}");
     let film = std::sync::Mutex::new(vec![0u8; px * wide * px * all.len().div_ceil(wide) * 4]);
     let numbered: Vec<_> = all.into_iter().enumerate().collect();
@@ -99,7 +132,9 @@ pub fn sheet(out: &Path, part: &str, px: usize) -> Result<()> {
             Some(what) => beasts::draw(*what, px),
             None => beasts::peak(beasts::PEAKS.iter().position(|p| p == name).context("a volcano")?, px),
         };
-        if touches(&i) { println!("{name} runs out of its picture"); }
+        if touches(&i) {
+            println!("{name} runs out of its picture");
+        }
         let Ok(mut film) = film.lock() else { anyhow::bail!("a thread stopped") };
         for y in 0..px {
             let at = ((n / wide * px + y) * px * wide + n % wide * px) * 4;

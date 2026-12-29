@@ -18,3 +18,7 @@ panic = "abort"
 
 [lints.rust]
 unsafe_code = "forbid"
+
+[lints.clippy]
+approx_constant = "allow" # 0.7071 as drawn: the exact value would change every picture
+too_many_arguments = "allow" # a shape is a place, a size, a turn and a colour

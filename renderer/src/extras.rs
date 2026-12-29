@@ -5,10 +5,18 @@ use crate::figure::{Model, Place, Shot, Stuff, render};
 use crate::look::{Rgb, lin, scale};
 use crate::render::Image;
 
-pub const FAMILIES: [u32; 4] = [0xa98bff, 0xe27bd6, 0x7ab8ff, 0xd3dce4]; // the mod's model.js, same order
+pub const FAMILIES: [u32; 4] = [0xa98bff, 0xe27bd6, 0x7ab8ff, 0xd3dce4]; // `FAMILY` colours in the mod's model/, same order
 const BEATS: usize = 5; // drawings in a hop, or a swing of the bell
 #[derive(Clone, Copy)]
-pub enum Extra { Little(usize, f32), Bell(f32), Spyglass, Pack, Banner(usize), Pennon(usize), Streamer(usize) }
+pub enum Extra {
+    Little(usize, f32),
+    Bell(f32),
+    Spyglass,
+    Pack,
+    Banner(usize),
+    Pennon(usize),
+    Streamer(usize),
+}
 
 pub fn every() -> Vec<(String, Extra)> {
     let mut all: Vec<(String, Extra)> = Vec::new();
@@ -19,7 +27,11 @@ pub fn every() -> Vec<(String, Extra)> {
     }
     all.extend([("spy".into(), Extra::Spyglass), ("pack".into(), Extra::Pack)]);
     for i in 0..FAMILIES.len() {
-        all.extend([(format!("commander{i}"), Extra::Banner(i)), (format!("captain{i}"), Extra::Pennon(i)), (format!("crew{i}"), Extra::Streamer(i))]);
+        all.extend([
+            (format!("commander{i}"), Extra::Banner(i)),
+            (format!("captain{i}"), Extra::Pennon(i)),
+            (format!("crew{i}"), Extra::Streamer(i)),
+        ]);
     }
     all
 }
@@ -60,10 +72,16 @@ pub fn extra(kind: Extra, px: usize) -> Image {
         Extra::Pack => {
             let hide = Stuff::matt(lin(0x9a6a3c));
             m.within(Place::at([0.0, 0.37, 0.0], [0.0; 3]).sized([0.56, 0.66, 0.60]), |m| {
-            m.slab([0.0, 0.42, -0.16], [0.270, 0.250, 0.130], 0.070, hide);
-            m.slab([0.0, 0.30, -0.10], [0.300, 0.110, 0.110], 0.050, Stuff::matt(lin(0x7c5230)));
-            m.rod([-0.310, 0.720, -0.16], [0.310, 0.720, -0.16], 0.098, 0.098, Stuff::matt(lin(0xd9a441)).striped(0, 0.16, 0.16, lin(0x7c5230)));
-            m.rod([0.33, 0.30, -0.12], [0.36, 0.86, -0.14], 0.026, 0.026, Stuff::matt(lin(0xf1e0b4)));
+                m.slab([0.0, 0.42, -0.16], [0.270, 0.250, 0.130], 0.070, hide);
+                m.slab([0.0, 0.30, -0.10], [0.300, 0.110, 0.110], 0.050, Stuff::matt(lin(0x7c5230)));
+                m.rod(
+                    [-0.310, 0.720, -0.16],
+                    [0.310, 0.720, -0.16],
+                    0.098,
+                    0.098,
+                    Stuff::matt(lin(0xd9a441)).striped(0, 0.16, 0.16, lin(0x7c5230)),
+                );
+                m.rod([0.33, 0.30, -0.12], [0.36, 0.86, -0.14], 0.026, 0.026, Stuff::matt(lin(0xf1e0b4)));
             });
         }
         Extra::Banner(i) => {
@@ -89,9 +107,17 @@ pub fn extra(kind: Extra, px: usize) -> Image {
         Extra::Streamer(i) => {
             let c = lin(FAMILIES[i]);
             m.rod([0.0, 0.0, 0.0], [0.0, 1.02, 0.0], 0.018, 0.014, wood);
-            bend(&mut m, &[([0.0, 0.975, 0.0], 0.040), ([0.12, 0.990, 0.0], 0.036), ([0.23, 0.945, 0.0], 0.020)], cloth(c));
+            bend(
+                &mut m,
+                &[([0.0, 0.975, 0.0], 0.040), ([0.12, 0.990, 0.0], 0.036), ([0.23, 0.945, 0.0], 0.020)],
+                cloth(c),
+            );
         }
     }
-    let yaw = if matches!(kind, Extra::Pack | Extra::Banner(_) | Extra::Pennon(_) | Extra::Streamer(_)) { 0.0 } else { -20.0 };
+    let yaw = if matches!(kind, Extra::Pack | Extra::Banner(_) | Extra::Pennon(_) | Extra::Streamer(_)) {
+        0.0
+    } else {
+        -20.0
+    };
     render(&m, Shot { rise: RISE, yaw, mid: MID, span: SPAN, ground: !matches!(kind, Extra::Pack) }, px)
 }

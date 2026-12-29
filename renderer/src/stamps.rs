@@ -8,7 +8,10 @@ use crate::scene::{Cell, DIRS, Nature, Town, centre, hex_at};
 pub mod cinder;
 
 /// A seeded stream of numbers for one hex.
-struct Dice { seed: u32, n: i32 }
+struct Dice {
+    seed: u32,
+    n: i32,
+}
 impl Dice {
     fn roll(&mut self) -> f32 {
         self.n += 1;
@@ -25,10 +28,14 @@ impl Dice {
 pub fn furnish(g: &mut Grid, land: &Land) {
     let reach = 1.3;
     let (x1, y1) = (g.x0 + g.cols as f32 / g.res, g.y0 + g.rows as f32 / g.res);
-    let mut cells: Vec<&Cell> = land.cells.values().filter(|c| {
-        let (x, y) = centre(c.q, c.r);
-        x > g.x0 - reach && x < x1 + reach && y > g.y0 - reach && y < y1 + reach
-    }).collect();
+    let mut cells: Vec<&Cell> = land
+        .cells
+        .values()
+        .filter(|c| {
+            let (x, y) = centre(c.q, c.r);
+            x > g.x0 - reach && x < x1 + reach && y > g.y0 - reach && y < y1 + reach
+        })
+        .collect();
     cells.sort_by_key(|c| (c.r, c.q));
     for c in &cells {
         roads(g, land, c);
@@ -69,7 +76,11 @@ pub fn furnish(g: &mut Grid, land: &Land) {
 fn wood(g: &mut Grid, land: &Land, look: &Look, x: f32, y: f32, d: &mut Dice, n: u32) {
     for _ in 0..n {
         let (a, r) = (d.span(0.0, std::f32::consts::TAU), d.roll().sqrt() * 0.93);
-        let (kind, leaf) = d.pick(&[(look.trees[0], look.leaves[0]), (look.trees[1], look.leaves[1]), (look.trees[2], look.leaves[2])]);
+        let (kind, leaf) = d.pick(&[
+            (look.trees[0], look.leaves[0]),
+            (look.trees[1], look.leaves[1]),
+            (look.trees[2], look.leaves[2]),
+        ]);
         let (size, tone, turn) = (d.span(0.78, 1.22), d.span(0.84, 1.18), d.span(0.0, 6.2));
         let (tx, ty) = (x + a.cos() * r, y + a.sin() * r);
         // a wood spills a little over its hex, never into a settlement
@@ -91,17 +102,24 @@ fn tree(g: &mut Grid, kind: Tree, x: f32, y: f32, size: f32, leaf: Rgb, turn: f3
     let frost = if snow > 0.3 { 0.75 } else { smooth(0.40, 0.52, base) * 0.7 };
     match kind {
         Tree::Oak | Tree::Birch | Tree::Bush => {
-            let (r, lift) = match kind { Tree::Oak => (0.088, 0.055), Tree::Birch => (0.064, 0.075), _ => (0.046, 0.0) };
+            let (r, lift) = match kind {
+                Tree::Oak => (0.088, 0.055),
+                Tree::Birch => (0.064, 0.075),
+                _ => (0.046, 0.0),
+            };
             let r = r * size;
             let lumps: [(f32, f32, f32); 4] = std::array::from_fn(|i| {
                 let a = turn + i as f32 * 1.9;
                 if i == 0 { (0.0, 0.0, r) } else { (a.cos() * r * 0.55, a.sin() * r * 0.55, r * 0.66) }
             });
             g.stamp(x, y, r * 1.35, |dx, dy| {
-                let top = lumps.iter().filter_map(|&(lx, ly, lr)| {
-                    let q = 1.0 - ((dx - lx).powi(2) + (dy - ly).powi(2)) / (lr * lr);
-                    (q > 0.0).then(|| lr * 1.05 * q.sqrt() + if lr < r { r * 0.32 } else { r * 0.18 })
-                }).fold(-1.0f32, f32::max);
+                let top = lumps
+                    .iter()
+                    .filter_map(|&(lx, ly, lr)| {
+                        let q = 1.0 - ((dx - lx).powi(2) + (dy - ly).powi(2)) / (lr * lr);
+                        (q > 0.0).then(|| lr * 1.05 * q.sqrt() + if lr < r { r * 0.32 } else { r * 0.18 })
+                    })
+                    .fold(-1.0f32, f32::max);
                 if top < 0.0 {
                     return None;
                 }
@@ -121,16 +139,26 @@ fn tree(g: &mut Grid, kind: Tree, x: f32, y: f32, size: f32, leaf: Rgb, turn: f3
                 }
                 let tier = (t * 3.4).fract();
                 let z = base + 0.025 + tall * (1.0 - t) * (1.0 - 0.10 * tier) - 0.018 * tier;
-                let c = scale(leaf, 0.72 + 0.42 * (1.0 - tier) * (1.0 - t * 0.35) + 0.10 * noise((x + dx) * 80.0, (y + dy) * 80.0, 82));
+                let c = scale(
+                    leaf,
+                    0.72 + 0.42 * (1.0 - tier) * (1.0 - t * 0.35) + 0.10 * noise((x + dx) * 80.0, (y + dy) * 80.0, 82),
+                );
                 Some((z, mix(c, white, frost * smooth(0.35, 0.8, 1.0 - tier)), Wall::Leaf))
             });
         }
         Tree::Dead => {
             let bark = lin(0x6b5a48);
-            g.stamp(x, y, 0.016, |dx, dy| (dx.hypot(dy) < 0.012 * size).then_some((base + 0.17 * size, bark, Wall::Same)));
+            g.stamp(x, y, 0.016, |dx, dy| {
+                (dx.hypot(dy) < 0.012 * size).then_some((base + 0.17 * size, bark, Wall::Same))
+            });
             g.hang(x, y, 0.08 * size, |dx, dy| {
                 let (a, r) = (dy.atan2(dx) + turn, dx.hypot(dy));
-                ((a * 2.5).sin().abs() < 0.05 / r.max(0.012) * 0.16 && r < 0.075 * size).then_some((base + 0.11 * size + r * 0.7, 0.008, bark, 0.8))
+                ((a * 2.5).sin().abs() < 0.05 / r.max(0.012) * 0.16 && r < 0.075 * size).then_some((
+                    base + 0.11 * size + r * 0.7,
+                    0.008,
+                    bark,
+                    0.8,
+                ))
             });
         }
         Tree::Palm => {
@@ -140,7 +168,8 @@ fn tree(g: &mut Grid, kind: Tree, x: f32, y: f32, size: f32, leaf: Rgb, turn: f3
             g.hang(x, y, r, |dx, dy| {
                 let (a, q) = (dy.atan2(dx) + turn, dx.hypot(dy) / r);
                 let blade = (a * 3.5).sin().abs();
-                (q < 1.0 && blade > 0.30 + 0.55 * q).then(|| (top + 0.012 - 0.085 * q * q, 0.007, scale(leaf, 0.75 + 0.5 * blade), 0.75 + 0.35 * blade))
+                (q < 1.0 && blade > 0.30 + 0.55 * q)
+                    .then(|| (top + 0.012 - 0.085 * q * q, 0.007, scale(leaf, 0.75 + 0.5 * blade), 0.75 + 0.35 * blade))
             });
         }
         Tree::Acacia => {
@@ -185,14 +214,26 @@ fn stones(g: &mut Grid, x: f32, y: f32, d: &mut Dice) {
         let a = i as f32 / 11.0 * std::f32::consts::TAU;
         let (c, s) = (a.cos(), a.sin());
         let tall = d.span(0.10, 0.20);
-        slab(g, x + c * 0.36, y + s * 0.36, a, 0.022, 0.042, base + tall, scale(lin(0xa7a29a), d.span(0.85, 1.12)), Wall::Stone);
+        slab(
+            g,
+            x + c * 0.36,
+            y + s * 0.36,
+            a,
+            0.022,
+            0.042,
+            base + tall,
+            scale(lin(0xa7a29a), d.span(0.85, 1.12)),
+            Wall::Stone,
+        );
     }
     slab(g, x, y, 0.4, 0.055, 0.09, base + 0.045, lin(0xb7b0a4), Wall::Stone);
 }
 /// A flat-topped block, turned by `a`: half sizes `u` and `v`, its top at height `z`.
 fn slab(g: &mut Grid, x: f32, y: f32, a: f32, u: f32, v: f32, z: f32, c: Rgb, wall: Wall) {
     let (ca, sa) = (a.cos(), a.sin());
-    g.stamp(x, y, u.hypot(v), |dx, dy| ((dx * ca + dy * sa).abs() < u && (dy * ca - dx * sa).abs() < v).then_some((z, c, wall)));
+    g.stamp(x, y, u.hypot(v), |dx, dy| {
+        ((dx * ca + dy * sa).abs() < u && (dy * ca - dx * sa).abs() < v).then_some((z, c, wall))
+    });
 }
 fn drum(g: &mut Grid, x: f32, y: f32, r: f32, z: f32, c: Rgb, wall: Wall) {
     g.stamp(x, y, r, |dx, dy| (dx.hypot(dy) < r).then_some((z, c, wall)));
@@ -218,11 +259,14 @@ pub fn mills(land: &Land, tilt: f32) -> Vec<[f32; 2]> {
     let rise = (1.0 - tilt * tilt).sqrt();
     let mut farms: Vec<&Cell> = land.cells.values().filter(|c| land.features[&(c.q, c.r)] == Feature::Farm).collect();
     farms.sort_by_key(|c| (c.r, c.q));
-    farms.into_iter().filter_map(|c| {
-        let (_, _, [x, y]) = farmyard(c);
-        let z = Land::height(&land.sample(x, y), x, y);
-        (z > 0.05).then(|| [x, y * tilt - (z + 0.19) * rise + 0.045 * tilt])
-    }).collect()
+    farms
+        .into_iter()
+        .filter_map(|c| {
+            let (_, _, [x, y]) = farmyard(c);
+            let z = Land::height(&land.sample(x, y), x, y);
+            (z > 0.05).then_some([x, y * tilt - (z + 0.19) * rise + 0.045 * tilt])
+        })
+        .collect()
 }
 fn farm(g: &mut Grid, x: f32, y: f32, c: &Cell) {
     let (turn, [hx, hy], [mx, my]) = farmyard(c);
@@ -231,7 +275,11 @@ fn farm(g: &mut Grid, x: f32, y: f32, c: &Cell) {
     let first = c.seed;
     g.each(x, y, 0.86, |dx, dy, p| {
         let (u, v) = (dx * ca + dy * sa, dy * ca - dx * sa);
-        if p.wall != Wall::Same || p.h < 0.06 || p.ash > 0.3 || dx.hypot(dy) > 0.74 + 0.07 * noise((x + dx) * 5.0, (y + dy) * 5.0, 87) {
+        if p.wall != Wall::Same
+            || p.h < 0.06
+            || p.ash > 0.3
+            || dx.hypot(dy) > 0.74 + 0.07 * noise((x + dx) * 5.0, (y + dy) * 5.0, 87)
+        {
             return;
         }
         let (pu, pv) = ((u / 0.34 + 10.5).floor(), (v / 0.27 + 10.5).floor());
@@ -244,7 +292,10 @@ fn farm(g: &mut Grid, x: f32, y: f32, c: &Cell) {
         let plot = hash(pu as i32, pv as i32, first);
         let along = if plot & 1 == 0 { u } else { v };
         let row = (along * 95.0).sin();
-        p.c = scale(crops[(plot >> 3) as usize % crops.len()], 0.92 + 0.16 * row + 0.08 * noise((x + dx) * 60.0, (y + dy) * 60.0, 88));
+        p.c = scale(
+            crops[(plot >> 3) as usize % crops.len()],
+            0.92 + 0.16 * row + 0.08 * noise((x + dx) * 60.0, (y + dy) * 60.0, 88),
+        );
         p.h += 0.007 + 0.005 * row;
     });
     house(g, hx, hy, turn, 0.085, 0.055, 0.075, 0.06, lin(0xa8482e), Wall::Plaster);
@@ -256,7 +307,6 @@ fn farm(g: &mut Grid, x: f32, y: f32, c: &Cell) {
 }
 
 // ------------------------------------------------------------------ settlements
-#[allow(clippy::too_many_arguments)]
 fn house(g: &mut Grid, x: f32, y: f32, a: f32, u: f32, v: f32, tall: f32, roof: f32, c: Rgb, wall: Wall) {
     let Some(z) = g.height_at(x, y).filter(|p| p.h > 0.045 && p.wall == Wall::Same).map(|p| p.h) else { return };
     let (ca, sa) = (a.cos(), a.sin());
@@ -289,13 +339,23 @@ pub fn worn(level: u8, dx: f32, dy: f32) -> f32 {
 /// A hex kept open for a settlement: grass, a trodden middle, trees only at its edge.
 fn clearing(g: &mut Grid, land: &Land, look: &Look, x: f32, y: f32, c: &Cell, d: &mut Dice) {
     let earth = mix(look.soil, look.grass2, 0.45);
-    g.tint(x, y, 0.8, earth, |dx, dy| 0.40 * (1.0 - smooth(0.15, 0.62, dx.hypot(dy) + 0.2 * noise((x + dx) * 4.0, (y + dy) * 4.0, 88))));
+    g.tint(x, y, 0.8, earth, |dx, dy| {
+        0.40 * (1.0 - smooth(0.15, 0.62, dx.hypot(dy) + 0.2 * noise((x + dx) * 4.0, (y + dy) * 4.0, 88)))
+    });
     for _ in 0..6 + look.stray {
         let (a, r) = (d.span(2.75, 6.65), d.span(0.86, 0.97)); // never in front of the person's view of it
         let (tx, ty) = (x + a.cos() * r, y + a.sin() * r);
-        let (kind, leaf) = d.pick(&[(look.trees[0], look.leaves[0]), (look.trees[1], look.leaves[1]), (look.trees[2], look.leaves[2])]);
+        let (kind, leaf) = d.pick(&[
+            (look.trees[0], look.leaves[0]),
+            (look.trees[1], look.leaves[1]),
+            (look.trees[2], look.leaves[2]),
+        ]);
         let (size, turn) = (d.span(0.7, 1.0), d.span(0.0, 6.0));
-        if land.cells.get(&hex_at(tx, ty)).is_some_and(|n| n.biome != Nature::Cinder && (!n.clear || (n.q, n.r) == (c.q, c.r))) {
+        if land
+            .cells
+            .get(&hex_at(tx, ty))
+            .is_some_and(|n| n.biome != Nature::Cinder && (!n.clear || (n.q, n.r) == (c.q, c.r)))
+        {
             tree(g, kind, tx, ty, size, leaf, turn, look.snow);
         }
     }
@@ -333,7 +393,10 @@ pub fn town(g: &mut Grid, t: Town) {
     let mut spots: Vec<(f32, f32, f32)> = Vec::new();
     for i in -4i32..=4 {
         for j in -4i32..=4 {
-            let (hx, hy) = (i as f32 * 0.232 + d.span(-0.035, 0.035) + if j & 1 == 0 { 0.0 } else { 0.115 }, j as f32 * 0.205 + d.span(-0.025, 0.025));
+            let (hx, hy) = (
+                i as f32 * 0.232 + d.span(-0.035, 0.035) + if j & 1 == 0 { 0.0 } else { 0.115 },
+                j as f32 * 0.205 + d.span(-0.025, 0.025),
+            );
             let clear = (hx / 0.44).powi(2) + ((hy - 0.44) / 0.46).powi(2) > 1.0;
             if clear && hx.hypot(hy) < 0.70 {
                 spots.push((hx, hy, hx.hypot(hy + 0.30) + d.span(0.0, 0.10)));
@@ -363,7 +426,10 @@ pub fn town(g: &mut Grid, t: Town) {
         cone(g, kx, ky, 0.076, z0 + 0.42, 0.17, accent);
     } else {
         // a hall with its bell tower
-        g.stamp(kx, ky, 0.16, |dx, dy| (dx.abs() < 0.075 && dy.abs() < 0.125).then(|| (z0 + 0.13 + 0.085 * (1.0 - dx.abs() / 0.075), accent, Wall::Plaster)));
+        g.stamp(kx, ky, 0.16, |dx, dy| {
+            (dx.abs() < 0.075 && dy.abs() < 0.125)
+                .then(|| (z0 + 0.13 + 0.085 * (1.0 - dx.abs() / 0.075), accent, Wall::Plaster))
+        });
         drum(g, kx, ky - 0.11, 0.050, z0 + 0.34, lin(0xd9d0bc), Wall::Stone);
         cone(g, kx, ky - 0.11, 0.062, z0 + 0.34, 0.15, accent);
     }
@@ -395,8 +461,10 @@ fn roads(g: &mut Grid, land: &Land, c: &Cell) {
     }
     let (x, y) = centre(c.q, c.r);
     // one way out of every settlement, to the neighbour with the lowest seed: tracks, never a web
-    let near: Vec<&Cell> = DIRS.iter().filter_map(|d| land.cells.get(&(c.q + d.0, c.r + d.1))).filter(|n| settled(n)).collect();
-    let goal = near.iter().find(|n| n.hearth).or_else(|| near.iter().filter(|n| n.seed < c.seed).min_by_key(|n| n.seed));
+    let near: Vec<&Cell> =
+        DIRS.iter().filter_map(|d| land.cells.get(&(c.q + d.0, c.r + d.1))).filter(|n| settled(n)).collect();
+    let goal =
+        near.iter().find(|n| n.hearth).or_else(|| near.iter().filter(|n| n.seed < c.seed).min_by_key(|n| n.seed));
     if let Some(n) = goal {
         let (nx, ny) = centre(n.q, n.r);
         let (mx, my, len) = ((x + nx) / 2.0, (y + ny) / 2.0, (nx - x).hypot(ny - y));
@@ -421,7 +489,15 @@ fn plaza(g: &mut Grid, x: f32, y: f32) {
         let slab = (a / std::f32::consts::TAU + 0.5 + ring * 0.13).rem_euclid(1.0) * (3.0 + ring * 4.0);
         let joint = (r / 0.105).fract() < 0.09 || slab.fract() < 0.035 + 0.01 / r.max(0.05);
         let tone = 0.90 + 0.18 * unit(hash(slab as i32, ring as i32, 5));
-        let step = if r < 0.20 { 0.085 } else if r < 0.29 { 0.055 } else if r < 0.38 { 0.028 } else { 0.010 };
+        let step = if r < 0.20 {
+            0.085
+        } else if r < 0.29 {
+            0.055
+        } else if r < 0.38 {
+            0.028
+        } else {
+            0.010
+        };
         Some((z + step, scale(if joint { warm } else { pale }, if joint { 0.62 } else { tone }), Wall::Marble))
     });
     for i in 0..12 {

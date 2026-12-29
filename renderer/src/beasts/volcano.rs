@@ -25,14 +25,22 @@ const DRY: f32 = 4.0;
 /// Height, how far from the middle of the nearest stream (1 is its bank), how far down it (0 at the rim, 1 at its
 /// end), how far from the crater's middle (1 is the rim).
 static RELIEF: LazyLock<Vec<[f32; 4]>> = LazyLock::new(|| {
-    (0..CELLS * CELLS).map(|i| {
-        let at = |k: usize| (k as f32 / (CELLS - 1) as f32 * 2.0 - 1.0) * HALF;
-        relief(at(i % CELLS), at(i / CELLS))
-    }).collect()
+    (0..CELLS * CELLS)
+        .map(|i| {
+            let at = |k: usize| (k as f32 / (CELLS - 1) as f32 * 2.0 - 1.0) * HALF;
+            relief(at(i % CELLS), at(i / CELLS))
+        })
+        .collect()
 });
 
 /// The streams: the angle each leaves the rim at (0 is toward the viewer), how wide, how far it runs, its bends.
-const STREAMS: [(f32, f32, f32, f32); 5] = [(-4.0, 0.074, 1.00, 1.0), (33.0, 0.052, 0.80, 5.0), (-42.0, 0.058, 0.88, 9.0), (76.0, 0.042, 0.62, 13.0), (-86.0, 0.040, 0.56, 17.0)];
+const STREAMS: [(f32, f32, f32, f32); 5] = [
+    (-4.0, 0.074, 1.00, 1.0),
+    (33.0, 0.052, 0.80, 5.0),
+    (-42.0, 0.058, 0.88, 9.0),
+    (76.0, 0.042, 0.62, 13.0),
+    (-86.0, 0.040, 0.56, 17.0),
+];
 
 fn relief(x: f32, z: f32) -> [f32; 4] {
     let (r, a) = (x.hypot(z), x.atan2(z));
@@ -80,8 +88,18 @@ fn look_up(p: V) -> [f32; 4] {
 
 /// How it burns: calm, smoking, and fire in the two states it pulses between. `level` is how far under the rim its
 /// pool stands, `wide` and `far` how much of its streams runs, `crust` how much of the lava has gone dark.
-struct Burn { level: f32, wide: f32, far: f32, crust: f32, heat: f32, glow: f32, lights: f32, shift: f32 }
-const FIRE: Burn = Burn { level: 0.150, wide: 1.00, far: 1.05, crust: 0.34, heat: 1.0, glow: 1.20, lights: 1.0, shift: 0.0 };
+struct Burn {
+    level: f32,
+    wide: f32,
+    far: f32,
+    crust: f32,
+    heat: f32,
+    glow: f32,
+    lights: f32,
+    shift: f32,
+}
+const FIRE: Burn =
+    Burn { level: 0.150, wide: 1.00, far: 1.05, crust: 0.34, heat: 1.0, glow: 1.20, lights: 1.0, shift: 0.0 };
 const BURNS: [Burn; 4] = [
     Burn { level: 0.330, wide: 0.42, far: 0.52, crust: 0.88, heat: 0.40, glow: 0.12, lights: 0.0, shift: 0.0 },
     Burn { level: 0.210, wide: 0.80, far: 0.86, crust: 0.42, heat: 0.74, glow: 0.70, lights: 0.45, shift: 0.0 },
@@ -89,7 +107,9 @@ const BURNS: [Burn; 4] = [
     Burn { wide: 1.10, glow: 1.55, crust: 0.26, shift: 0.7, ..FIRE },
 ];
 
-fn height<const MOOD: usize>(at: [f32; 4]) -> f32 { if at[3] < 1.0 { at[0].max(HIGH - BURNS[MOOD].level) } else { at[0] } }
+fn height<const MOOD: usize>(at: [f32; 4]) -> f32 {
+    if at[3] < 1.0 { at[0].max(HIGH - BURNS[MOOD].level) } else { at[0] }
+}
 fn away<const MOOD: usize>(p: V) -> f32 {
     if p[1] > 1.02 { p[1] - 0.98 } else { (p[1] - height::<MOOD>(look_up(p))) * 0.46 }
 }
@@ -104,15 +124,32 @@ fn skin<const MOOD: usize>(p: V) -> (Rgb, f32) {
     let (b, at) = (&BURNS[MOOD], look_up(p));
     let pool = at[3] < 1.0 && at[0] < HIGH - b.level;
     let flow = noise(p[0] * 11.0 + b.shift, p[2] * 9.0 - b.shift * 1.4, 80);
-    let runs = smooth(b.wide, b.wide * 0.55, at[1]) * smooth(b.far, b.far - 0.22, at[2]) * if at[3] < 0.97 { 0.0 } else { 1.0 };
+    let runs = smooth(b.wide, b.wide * 0.55, at[1])
+        * smooth(b.far, b.far - 0.22, at[2])
+        * if at[3] < 0.97 { 0.0 } else { 1.0 };
     let on = if pool { 1.0 } else { runs };
     let dark = smooth(0.62 - 1.25 * b.crust, 0.86 - 1.25 * b.crust, flow) * if pool { 0.90 } else { 0.70 };
     // it cools on its way down
-    let heat = b.heat * (0.45 + 0.55 * on) * (1.0 - dark) * if pool { 1.0 } else { 1.0 - 0.60 * smooth(b.far * 0.35, b.far, at[2]) };
-    let c = if heat < 0.5 { mix(lin(0x3a1213), lin(0xc92c0c), heat / 0.5) } else { mix(lin(0xc92c0c), lin(0xff8f2a), (heat - 0.5) / 0.5) };
+    let heat = b.heat
+        * (0.45 + 0.55 * on)
+        * (1.0 - dark)
+        * if pool { 1.0 } else { 1.0 - 0.60 * smooth(b.far * 0.35, b.far, at[2]) };
+    let c = if heat < 0.5 {
+        mix(lin(0x3a1213), lin(0xc92c0c), heat / 0.5)
+    } else {
+        mix(lin(0xc92c0c), lin(0xff8f2a), (heat - 0.5) / 0.5)
+    };
     // the rock beside it takes its light
-    let lit = b.lights * if at[3] < 1.0 { smooth(0.40, 0.0, at[0] - HIGH + b.level) } else { smooth(b.wide + 1.7, b.wide, at[1]) * smooth(b.far + 0.1, b.far - 0.2, at[2]) * 0.55 };
-    (mix(mix(rock(p, at[0]), lin(0xb5401a), 0.55 * lit), c, smooth(0.10, 0.45, on)), b.glow * heat * smooth(0.10, 0.45, on) + 0.35 * lit * (1.0 - on))
+    let lit = b.lights
+        * if at[3] < 1.0 {
+            smooth(0.40, 0.0, at[0] - HIGH + b.level)
+        } else {
+            smooth(b.wide + 1.7, b.wide, at[1]) * smooth(b.far + 0.1, b.far - 0.2, at[2]) * 0.55
+        };
+    (
+        mix(mix(rock(p, at[0]), lin(0xb5401a), 0.55 * lit), c, smooth(0.10, 0.45, on)),
+        b.glow * heat * smooth(0.10, 0.45, on) + 0.35 * lit * (1.0 - on),
+    )
 }
 
 /// Solid in the middle, gone at the foot, with a ragged edge.
@@ -120,19 +157,34 @@ fn fading(p: V) -> f32 {
     let r = p[0].hypot(p[2]) + 0.10 * fbm(p[0] * 4.0, p[2] * 4.0, 90, 3);
     if p[1] > 0.45 { 1.0 } else { smooth(1.27, 0.98, r) }
 }
-fn veil(p: V, _: &Stuff) -> f32 { fading(p) }
+fn veil(p: V, _: &Stuff) -> f32 {
+    fading(p)
+}
 /// Only what glows, as strongly as it does.
-fn embers(p: V, s: &Stuff) -> f32 { fading(p) * smooth(0.45, 1.1, s.glow) }
+fn embers(p: V, s: &Stuff) -> f32 {
+    fading(p) * smooth(0.45, 1.1, s.glow)
+}
 
 pub fn peak(i: usize, px: usize) -> Image {
     let mut m = Model::default();
-    let (away, paint) = [(away::<0> as fn(V) -> f32, skin::<0> as fn(V) -> (Rgb, f32)), (away::<1>, skin::<1>), (away::<2>, skin::<2>), (away::<2>, skin::<2>), (away::<3>, skin::<3>)][i];
+    let (away, paint) = [
+        (away::<0> as fn(V) -> f32, skin::<0> as fn(V) -> (Rgb, f32)),
+        (away::<1>, skin::<1>),
+        (away::<2>, skin::<2>),
+        (away::<2>, skin::<2>),
+        (away::<3>, skin::<3>),
+    ][i];
     m.form([0.0; 3], 2.1, away, Stuff { gloss: 0.14, paint: Some(paint), ..Stuff::matt([0.1; 3]) });
     if i >= 2 {
         fountain(&mut m, if i == 4 { 1.0 } else { 0.0 });
     }
     m.quick();
-    render_to(&m, Shot { rise: RISE, yaw: 0.0, mid: MID, span: SPAN, ground: false }, px, Edge::Bare(if i < 3 { veil } else { embers }))
+    render_to(
+        &m,
+        Shot { rise: RISE, yaw: 0.0, mid: MID, span: SPAN, ground: false },
+        px,
+        Edge::Bare(if i < 3 { veil } else { embers }),
+    )
 }
 
 /// Lava thrown up out of the crater: thin jets that bend over and break into drops, each beat a little higher.
@@ -140,12 +192,26 @@ fn fountain(m: &mut Model, beat: f32) {
     let root = [0.0, HIGH - 0.13, 0.0];
     let jet = Stuff { gloss: 0.0, ..Stuff::glowing(lin(0xffa23c), 1.7) }.fading(1, 0.06, 0.42, lin(0xf04a14));
     for (n, (x, z, _)) in around(9, 1.0, 12.0).enumerate() {
-        let (far, up) = ([0.13, 0.05, 0.17, 0.08, 0.12, 0.03, 0.18, 0.07, 0.11][n], [0.34, 0.62, 0.27, 0.50, 0.40, 0.74, 0.30, 0.56, 0.38][n] * (1.0 + 0.12 * beat * [1.0, -0.6, 0.8][n % 3]));
+        let (far, up) = (
+            [0.13, 0.05, 0.17, 0.08, 0.12, 0.03, 0.18, 0.07, 0.11][n],
+            [0.34, 0.62, 0.27, 0.50, 0.40, 0.74, 0.30, 0.56, 0.38][n] * (1.0 + 0.12 * beat * [1.0, -0.6, 0.8][n % 3]),
+        );
         let at = |t: f32, y: f32| add(root, [x * (0.07 + far * t), up * y, z * (0.07 + far * t)]);
-        bend(m, &[(at(0.0, 0.0), 0.034), (at(0.35, 0.60), 0.024), (at(0.85, 0.96), 0.015), (at(1.45, 0.94), 0.004)], jet);
-        for (k, d) in [0.05f32, 0.13, 0.23].into_iter().enumerate() { // the drops it breaks into
+        bend(
+            m,
+            &[(at(0.0, 0.0), 0.034), (at(0.35, 0.60), 0.024), (at(0.85, 0.96), 0.015), (at(1.45, 0.94), 0.004)],
+            jet,
+        );
+        for (k, d) in [0.05f32, 0.13, 0.23].into_iter().enumerate() {
+            // the drops it breaks into
             let o = add(at(1.45 + 0.35 * k as f32 + 0.2 * beat, 0.94), [0.0, -d * (0.6 + 0.5 * beat), 0.0]);
-            m.rod(o, add(o, [-x * 0.012, 0.034, -z * 0.012]), 0.013 - 0.002 * k as f32, 0.003, Stuff { gloss: 0.0, ..Stuff::glowing(lin(0xf4561a), 1.5) });
+            m.rod(
+                o,
+                add(o, [-x * 0.012, 0.034, -z * 0.012]),
+                0.013 - 0.002 * k as f32,
+                0.003,
+                Stuff { gloss: 0.0, ..Stuff::glowing(lin(0xf4561a), 1.5) },
+            );
         }
     }
 }

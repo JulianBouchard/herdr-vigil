@@ -1,9 +1,8 @@
 //! Seeded gradient noise: the same input gives the same land on every machine.
 
 pub fn hash(x: i32, y: i32, seed: u32) -> u32 {
-    let mut h = (x as u32).wrapping_mul(0x9e37_79b1)
-        ^ (y as u32).wrapping_mul(0x85eb_ca6b)
-        ^ seed.wrapping_mul(0xc2b2_ae35);
+    let mut h =
+        (x as u32).wrapping_mul(0x9e37_79b1) ^ (y as u32).wrapping_mul(0x85eb_ca6b) ^ seed.wrapping_mul(0xc2b2_ae35);
     h ^= h >> 15;
     h = h.wrapping_mul(0x2c1b_3c6d);
     h ^= h >> 12;
@@ -16,8 +15,14 @@ pub fn unit(h: u32) -> f32 {
 }
 
 const GRAD: [(f32, f32); 8] = [
-    (1.0, 0.0), (0.7071, 0.7071), (0.0, 1.0), (-0.7071, 0.7071),
-    (-1.0, 0.0), (-0.7071, -0.7071), (0.0, -1.0), (0.7071, -0.7071),
+    (1.0, 0.0),
+    (0.7071, 0.7071),
+    (0.0, 1.0),
+    (-0.7071, 0.7071),
+    (-1.0, 0.0),
+    (-0.7071, -0.7071),
+    (0.0, -1.0),
+    (0.7071, -0.7071),
 ];
 
 /// Gradient noise, about -1..1.

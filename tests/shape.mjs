@@ -4,6 +4,13 @@ export const NOW = 1794684000;
 export const shape = (m) => ({
   provs: m.provs.map((p) => [p.id, p.c, p.R, p.color, p.n, p.kind, p.cells.length]),
   ents: m.ents.map((e) => [e.id, e.cell.q, e.cell.r, e.state, e.lit]),
-  islands: m.islands.map((x) => [x.name, x.n]), bounds: m.bounds, landKey: m.landKey, pins: m.pins,
-  unplaced: m.unplaced, ring: m.ring.map((e) => e.id), overlaps: m.overlaps.length, lakes: m.lakes, famKey: m.famKey,
+  islands: m.islands.map((x) => [x.name, x.n]),
+  bounds: m.bounds,
+  landKey: m.landKey,
+  pins: m.pins,
+  unplaced: m.unplaced,
+  ring: m.ring.map((e) => e.id),
+  overlaps: m.overlaps.length,
+  lakes: m.lakes,
+  famKey: m.famKey,
 });

@@ -44,7 +44,7 @@ There are builds for Macs with Apple Silicon and for Linux (x86-64 and arm64). O
 
 - Reads Herdr's own data: spaces, tabs, terminals, each agent's status. It does not read your conversations.
 - Types into a terminal only when you send a quick reply. Starts, focuses and closes terminals when you ask.
-- Runs `herdr-app`, `hc`, `open` (links) and the renderer. Looks for a program called `atlas`, an add-on that isn't published yet, and works without it.
+- Runs `herdr-app`, `hc`, `open` (links), `curl` (that one download) and the renderer. Looks for a program called `atlas`, an add-on that isn't published yet, and works without it.
 - Goes online once: to fetch the renderer, after you say yes. No telemetry.
 - Writes to `data/vigil/` in Herdr's folder: your arrangement (`map.json`) and the painted pictures.
 
@@ -54,16 +54,6 @@ The keys are written for a Mac. On Linux `⌘` is the Super key, which your desk
 
 A key of your own for one kind of agent: `"cmd-shift-t": "vigil.new_codex"`, with the name Herdr knows it by.
 
-## Working on it
+## Licence
 
-```bash
-node --test "tests/*.test.mjs"          # the map, against a stand-in for Herdr (Node 24)
-herdr-app check mods/vigil              # loads it in the real one
-cd renderer && cargo test --release
-```
-
-A new renderer: push a tag `renderer-<version>`, then commit the release's `renderer.json` as `mods/vigil/renderer.json`.
-
-Parts of the code (tickets as monsters, teammates' islands, pull requests) belong to add-ons that are not out yet. They stay hidden without them.
-
-MIT licence. The renderer is built with a few open-source libraries: [their licences](renderer/THIRD-PARTY.md).
+MIT. The renderer is built with a few open-source libraries: [their licences](renderer/THIRD-PARTY.md). To change something, start with [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -4,13 +4,13 @@ use crate::land::Land;
 use crate::look::{lin, mix, scale};
 use crate::noise::{fbm, noise, smooth, tiled};
 use crate::par;
-use crate::scene::Nature;
 use crate::render::{Image, byte};
+use crate::scene::Nature;
 
 fn paint(w: usize, h: usize, f: impl Fn(usize, usize) -> [u8; 4] + Sync) -> Image {
     let mut rgba = vec![0u8; w * h * 4];
     par::columns(&mut rgba, w * 4, |y, row| {
-        for (x, p) in row.chunks_exact_mut(4).enumerate() {
+        for (x, p) in row.as_chunks_mut::<4>().0.iter_mut().enumerate() {
             p.copy_from_slice(&f(x, y));
         }
     });
@@ -46,7 +46,11 @@ pub fn glint(px: usize, seed: u32) -> Image {
 /// Surf in a chunk's square: thin broken lines at two distances from the beach. `phase` 0 or 1.
 pub fn foam(land: &Land, tilt: f32, x: f32, y: f32, size: f32, px: usize, phase: usize) -> Option<Image> {
     let k = size / px as f32;
-    let lines: [(f32, f32, f32); 2] = if phase == 0 { [(-0.055, 0.030, 0.85), (-0.40, 0.030, 0.34)] } else { [(-0.21, 0.032, 0.58), (-0.60, 0.028, 0.20)] };
+    let lines: [(f32, f32, f32); 2] = if phase == 0 {
+        [(-0.055, 0.030, 0.85), (-0.40, 0.030, 0.34)]
+    } else {
+        [(-0.21, 0.032, 0.58), (-0.60, 0.028, 0.20)]
+    };
     let burning = land.looks.contains_key(&Nature::Cinder);
     let img = paint(px, px, |ix, iy| {
         let (wx, wy) = (x + (ix as f32 + 0.5) * k, (y + (iy as f32 + 0.5) * k) / tilt);
@@ -55,18 +59,26 @@ pub fn foam(land: &Land, tilt: f32, x: f32, y: f32, size: f32, px: usize, phase:
             return [255, 255, 255, 0];
         }
         let wave = s + 0.045 * noise(wx * 3.1, wy * 3.1, 211 + phase as u32) + 0.018 * noise(wx * 11.0, wy * 11.0, 212);
-        let a: f32 = lines.iter().map(|&(at, w, amp)| {
-            let off = (wave - at) / w;
-            let crest = if off > 0.0 { (-off * off * 1.6).exp() } else { (-off * off * 0.35).exp() * 0.75 }; // sharp ahead, trailing behind
-            let gaps = smooth(-0.42, 0.10, noise(wx * 1.7 + at * 9.0, wy * 1.7, 213 + phase as u32));
-            crest * amp * gaps
-        }).sum();
+        let a: f32 = lines
+            .iter()
+            .map(|&(at, w, amp)| {
+                let off = (wave - at) / w;
+                let crest = if off > 0.0 { (-off * off * 1.6).exp() } else { (-off * off * 0.35).exp() * 0.75 }; // sharp ahead, trailing behind
+                let gaps = smooth(-0.42, 0.10, noise(wx * 1.7 + at * 9.0, wy * 1.7, 213 + phase as u32));
+                crest * amp * gaps
+            })
+            .sum();
         let lace = 0.72 + 0.28 * noise(wx * 30.0, wy * 30.0, 214);
         let burnt = if burning && a > 0.0 { smooth(0.20, 0.65, land.sample(wx, wy).ash) } else { 0.0 };
         let tone = |c: u8, to: u8| (f32::from(c) + (f32::from(to) - f32::from(c)) * burnt) as u8;
-        [tone(244, 150), tone(252, 146), tone(250, 154), ((a * lace).clamp(0.0, 1.0) * 235.0 * (1.0 - 0.45 * burnt)) as u8]
+        [
+            tone(244, 150),
+            tone(252, 146),
+            tone(250, 154),
+            ((a * lace).clamp(0.0, 1.0) * 235.0 * (1.0 - 0.45 * burnt)) as u8,
+        ]
     });
-    img.rgba.chunks_exact(4).any(|p| p[3] > 6).then_some(img)
+    img.rgba.as_chunks::<4>().0.iter().any(|p| p[3] > 6).then_some(img)
 }
 
 /// A cloud seen from above and a little from the front, lit from the upper left. And its shadow's shape.

@@ -1,5 +1,5 @@
 renderer/target/
 .DS_Store
 # written by Herdr when the folder is linked into its home
-mods/vigil/*.d.ts
-mods/vigil/jsconfig.json
+*.d.ts
+jsconfig.json

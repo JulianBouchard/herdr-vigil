@@ -9,7 +9,16 @@ use crate::render::Image;
 pub const POSES: usize = 16;
 /// Work, Call and Turn (from looking ahead to looking aside) go from 0 to 1.
 #[derive(Clone, Copy, PartialEq)]
-pub enum Pose { Idle, Blink, Watch, Sleep, Turn(f32), Work(f32), Call(f32), Hop(f32) }
+pub enum Pose {
+    Idle,
+    Blink,
+    Watch,
+    Sleep,
+    Turn(f32),
+    Work(f32),
+    Call(f32),
+    Hop(f32),
+}
 /// Every pose with the name of its picture; the numbered ones are one movement each (the mod's people.js).
 pub fn poses() -> [(String, Pose); POSES] {
     std::array::from_fn(|i| match i {
@@ -34,46 +43,138 @@ pub const HEAD: V = [0.206, 0.200, 0.200];
 const INK: Rgb = [0.010, 0.010, 0.016];
 
 #[derive(Clone, Copy)]
-pub struct Settler { pub outfit: Outfit, pub cloth: Rgb, pub turned: f32 }
+pub struct Settler {
+    pub outfit: Outfit,
+    pub cloth: Rgb,
+    pub turned: f32,
+}
 impl Settler {
     pub fn new(outfit: Outfit, cloth: usize) -> Settler {
-        Settler { outfit, cloth: lin(CLOTHS[cloth]), turned: if (outfit as usize + cloth) % 2 == 0 { -14.0 } else { 12.0 } }
+        Settler {
+            outfit,
+            cloth: lin(CLOTHS[cloth]),
+            turned: if (outfit as usize + cloth).is_multiple_of(2) { -14.0 } else { 12.0 },
+        }
     }
-    pub fn suit(&self) -> Stuff { Stuff { gloss: 0.10, ..Stuff::matt(self.cloth) } }
-    pub fn deep(&self) -> Stuff { Stuff { gloss: 0.10, ..Stuff::matt(scale(self.cloth, 0.45)) } }
+    pub fn suit(&self) -> Stuff {
+        Stuff { gloss: 0.10, ..Stuff::matt(self.cloth) }
+    }
+    pub fn deep(&self) -> Stuff {
+        Stuff { gloss: 0.10, ..Stuff::matt(scale(self.cloth, 0.45)) }
+    }
 }
-pub fn pale() -> Stuff { Stuff { gloss: 0.12, ..Stuff::matt(lin(FACE)) } }
+pub fn pale() -> Stuff {
+    Stuff { gloss: 0.12, ..Stuff::matt(lin(FACE)) }
+}
 
 #[derive(Clone, Copy)]
-enum Eyes { Open(f32), Wide, Shut }
+enum Eyes {
+    Open(f32),
+    Wide,
+    Shut,
+}
 /// How it holds itself: its hands, how squashed it is, how far off the ground, its lean and its head's.
 #[derive(Clone, Copy)]
-struct Stance { hands: [V; 2], squash: f32, lift: f32, lean: V, look: V, eyes: Eyes }
+struct Stance {
+    hands: [V; 2],
+    squash: f32,
+    lift: f32,
+    lean: V,
+    look: V,
+    eyes: Eyes,
+}
 impl Stance {
     fn toward(self, to: Stance, t: f32) -> Stance {
         let (n, v) = (|a: f32, b: f32| a + (b - a) * t, |a: V, b: V| mix(a, b, t));
-        let eyes = match (self.eyes, to.eyes) { (Eyes::Open(a), Eyes::Open(b)) => Eyes::Open(n(a, b)), (e, _) => e };
-        Stance { hands: [v(self.hands[0], to.hands[0]), v(self.hands[1], to.hands[1])], squash: n(self.squash, to.squash), lift: n(self.lift, to.lift), lean: v(self.lean, to.lean), look: v(self.look, to.look), eyes }
+        let eyes = match (self.eyes, to.eyes) {
+            (Eyes::Open(a), Eyes::Open(b)) => Eyes::Open(n(a, b)),
+            (e, _) => e,
+        };
+        Stance {
+            hands: [v(self.hands[0], to.hands[0]), v(self.hands[1], to.hands[1])],
+            squash: n(self.squash, to.squash),
+            lift: n(self.lift, to.lift),
+            lean: v(self.lean, to.lean),
+            look: v(self.look, to.look),
+            eyes,
+        }
     }
 }
-fn mix(a: V, b: V, t: f32) -> V { std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t) }
+fn mix(a: V, b: V, t: f32) -> V {
+    std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t)
+}
 fn stance(pose: Pose) -> Stance {
-    let rest = Stance { hands: [[-0.262, 0.250, 0.075], [0.262, 0.250, 0.075]], squash: 1.0, lift: 0.0, lean: [0.0; 3], look: [-6.0, 0.0, 0.0], eyes: Eyes::Open(0.0) };
+    let rest = Stance {
+        hands: [[-0.262, 0.250, 0.075], [0.262, 0.250, 0.075]],
+        squash: 1.0,
+        lift: 0.0,
+        lean: [0.0; 3],
+        look: [-6.0, 0.0, 0.0],
+        eyes: Eyes::Open(0.0),
+    };
     match pose {
         Pose::Idle => rest,
         Pose::Blink => Stance { eyes: Eyes::Shut, squash: 0.99, ..rest },
         Pose::Work(t) => {
-            let up = Stance { hands: [[-0.325, 0.610, 0.080], [0.262, 0.310, 0.100]], squash: 1.02, lean: [0.0, 0.0, -4.0], look: [-3.0, -10.0, 0.0], ..rest };
-            up.toward(Stance { hands: [[-0.300, 0.300, 0.200], [0.270, 0.360, 0.070]], squash: 0.96, lean: [5.0, 0.0, 5.0], look: [-4.0, -14.0, 2.0], ..rest }, t)
+            let up = Stance {
+                hands: [[-0.325, 0.610, 0.080], [0.262, 0.310, 0.100]],
+                squash: 1.02,
+                lean: [0.0, 0.0, -4.0],
+                look: [-3.0, -10.0, 0.0],
+                ..rest
+            };
+            up.toward(
+                Stance {
+                    hands: [[-0.300, 0.300, 0.200], [0.270, 0.360, 0.070]],
+                    squash: 0.96,
+                    lean: [5.0, 0.0, 5.0],
+                    look: [-4.0, -14.0, 2.0],
+                    ..rest
+                },
+                t,
+            )
         }
         Pose::Call(t) => {
-            let low = Stance { hands: [[-0.350, 0.570, 0.080], [0.262, 0.260, 0.080]], lean: [0.0, 0.0, 3.0], look: [-8.0, 0.0, -2.0], eyes: Eyes::Wide, ..rest };
-            low.toward(Stance { hands: [[-0.335, 0.660, 0.080], [0.270, 0.280, 0.070]], squash: 1.03, lift: 0.055, lean: [0.0, 0.0, -2.0], look: [-8.0, 0.0, 2.0], eyes: Eyes::Wide, ..rest }, t)
+            let low = Stance {
+                hands: [[-0.350, 0.570, 0.080], [0.262, 0.260, 0.080]],
+                lean: [0.0, 0.0, 3.0],
+                look: [-8.0, 0.0, -2.0],
+                eyes: Eyes::Wide,
+                ..rest
+            };
+            low.toward(
+                Stance {
+                    hands: [[-0.335, 0.660, 0.080], [0.270, 0.280, 0.070]],
+                    squash: 1.03,
+                    lift: 0.055,
+                    lean: [0.0, 0.0, -2.0],
+                    look: [-8.0, 0.0, 2.0],
+                    eyes: Eyes::Wide,
+                },
+                t,
+            )
         }
         Pose::Watch => Stance { lean: [3.0, 6.0, -5.0], look: [-5.0, 24.0, -3.0], eyes: Eyes::Open(0.020), ..rest },
-        Pose::Turn(t) => rest.toward(Stance { hands: [[-0.232, 0.290, 0.125], [0.266, 0.245, 0.060]], lean: [0.0, -5.0, 3.0], look: [-8.0, -30.0, 2.0], eyes: Eyes::Open(-0.014), squash: 0.99, ..rest }, t),
+        Pose::Turn(t) => rest.toward(
+            Stance {
+                hands: [[-0.232, 0.290, 0.125], [0.266, 0.245, 0.060]],
+                lean: [0.0, -5.0, 3.0],
+                look: [-8.0, -30.0, 2.0],
+                eyes: Eyes::Open(-0.014),
+                squash: 0.99,
+                ..rest
+            },
+            t,
+        ),
         Pose::Hop(t) => rest.toward(Stance { squash: 1.03, lift: 0.075, ..rest }, t),
-        Pose::Sleep => Stance { hands: [[-0.190, 0.200, 0.165], [0.190, 0.200, 0.165]], squash: 0.90, lean: [4.0, 0.0, 4.0], look: [4.0, 0.0, 11.0], eyes: Eyes::Shut, ..rest },
+        Pose::Sleep => Stance {
+            hands: [[-0.190, 0.200, 0.165], [0.190, 0.200, 0.165]],
+            squash: 0.90,
+            lean: [4.0, 0.0, 4.0],
+            look: [4.0, 0.0, 11.0],
+            eyes: Eyes::Shut,
+            ..rest
+        },
     }
 }
 
@@ -82,11 +183,21 @@ fn eyes(m: &mut Model, s: &Stance, y: f32, k: f32, stuff: Stuff, out: impl Fn(f3
     for side in [-1.0f32, 1.0] {
         match s.eyes {
             Eyes::Shut => {
-                let at = |dx: f32, dy: f32| ([side * 0.066 + dx * k, y - 0.006 + dy * k, out(side * 0.066 + dx * k, y + dy * k)], 0.0085 * k);
+                let at = |dx: f32, dy: f32| {
+                    ([side * 0.066 + dx * k, y - 0.006 + dy * k, out(side * 0.066 + dx * k, y + dy * k)], 0.0085 * k)
+                };
                 bend(m, &[at(-0.032, 0.006), at(0.0, -0.007), at(0.032, 0.006)], stuff);
             }
-            Eyes::Open(aside) => { m.egg([side * 0.066 + aside, y, out(side * 0.066 + aside, y) - 0.003], [0.0235 * k, 0.037 * k, 0.012], stuff); }
-            Eyes::Wide => { m.egg([side * 0.066, y + 0.004, out(side * 0.066, y) - 0.003], [0.0265 * k, 0.044 * k, 0.012], stuff); }
+            Eyes::Open(aside) => {
+                m.egg(
+                    [side * 0.066 + aside, y, out(side * 0.066 + aside, y) - 0.003],
+                    [0.0235 * k, 0.037 * k, 0.012],
+                    stuff,
+                );
+            }
+            Eyes::Wide => {
+                m.egg([side * 0.066, y + 0.004, out(side * 0.066, y) - 0.003], [0.0265 * k, 0.044 * k, 0.012], stuff);
+            }
         }
     }
 }
@@ -139,12 +250,18 @@ fn settler(p: &Settler, pose: Pose) -> Model {
         }
     });
     for side in [-1.0f32, 1.0] {
-        let (o, r) = if asleep { ([side * 0.115, 0.060, 0.200], [0.070, 0.082, 0.050]) } else { ([side * 0.095, 0.042 + s.lift * 0.80, 0.035], [0.076, 0.050, 0.100]) };
+        let (o, r) = if asleep {
+            ([side * 0.115, 0.060, 0.200], [0.070, 0.082, 0.050])
+        } else {
+            ([side * 0.095, 0.042 + s.lift * 0.80, 0.035], [0.076, 0.050, 0.100])
+        };
         m.egg(o, r, outfits::boots(p));
     }
     m
 }
-pub fn on_egg(r: V, x: f32, y: f32) -> f32 { r[2] * (1.0 - (x / r[0]).powi(2) - (y / r[1]).powi(2)).max(0.0).sqrt() }
+pub fn on_egg(r: V, x: f32, y: f32) -> f32 {
+    r[2] * (1.0 - (x / r[0]).powi(2) - (y / r[1]).powi(2)).max(0.0).sqrt()
+}
 
 pub fn person(p: &Settler, pose: Pose, px: usize) -> Image {
     render(&settler(p, pose), Shot { rise: RISE, yaw: p.turned, mid: MID, span: SPAN, ground: true }, px)
@@ -160,7 +277,9 @@ pub fn little(cloth: usize, up: f32, px: usize) -> Image {
 
 /// Rods meeting at bends, for anything curved.
 pub fn bend(m: &mut Model, pts: &[(V, f32)], s: Stuff) {
-    let part = |a: (V, f32), b: (V, f32), t: f32| (std::array::from_fn(|i| a.0[i] + (b.0[i] - a.0[i]) * t), a.1 + (b.1 - a.1) * t);
+    let part = |a: (V, f32), b: (V, f32), t: f32| {
+        (std::array::from_fn(|i| a.0[i] + (b.0[i] - a.0[i]) * t), a.1 + (b.1 - a.1) * t)
+    };
     let mut smooth: Vec<(V, f32)> = vec![pts[0]]; // the corners cut once
     for w in pts.windows(2) {
         smooth.extend([part(w[0], w[1], 0.25), part(w[0], w[1], 0.75)]);

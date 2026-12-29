@@ -5,13 +5,23 @@ use crate::scene::{Cell, Nature, centre};
 use serde::Serialize;
 
 #[derive(Serialize, Default)]
-pub struct Wild { pub gulls: Vec<[f32; 2]>, pub ships: Vec<[f32; 2]>, pub clouds: Vec<[f32; 2]>, pub rose: Option<[f32; 2]> }
+pub struct Wild {
+    pub gulls: Vec<[f32; 2]>,
+    pub ships: Vec<[f32; 2]>,
+    pub clouds: Vec<[f32; 2]>,
+    pub rose: Option<[f32; 2]>,
+}
 
-struct Spot { at: [f32; 2], land: f32, folk: f32 }
+struct Spot {
+    at: [f32; 2],
+    land: f32,
+    folk: f32,
+}
 
 /// Some of the spots that fit, in an order of its own, each at least `apart` from the others.
 fn pick(spots: &[Spot], seed: u32, most: usize, apart: f32, fits: impl Fn(&Spot) -> bool) -> Vec<[f32; 2]> {
-    let mut list: Vec<(u32, [f32; 2])> = spots.iter().enumerate().filter(|(_, s)| fits(s)).map(|(i, s)| (hash(i as i32, 0, seed), s.at)).collect();
+    let mut list: Vec<(u32, [f32; 2])> =
+        spots.iter().enumerate().filter(|(_, s)| fits(s)).map(|(i, s)| (hash(i as i32, 0, seed), s.at)).collect();
     list.sort_by_key(|s| s.0);
     let mut got: Vec<[f32; 2]> = Vec::new();
     for (_, p) in list {
@@ -23,11 +33,26 @@ fn pick(spots: &[Spot], seed: u32, most: usize, apart: f32, fits: impl Fn(&Spot)
 }
 
 pub fn wild(cells: &[Cell], tilt: f32) -> Wild {
-    let at: Vec<([f32; 2], bool)> = cells.iter().map(|c| { let (x, y) = centre(c.q, c.r); ([x, y * tilt], c.clear || c.hearth) }).collect();
+    let at: Vec<([f32; 2], bool)> = cells
+        .iter()
+        .map(|c| {
+            let (x, y) = centre(c.q, c.r);
+            ([x, y * tilt], c.clear || c.hearth)
+        })
+        .collect();
     let edge = |k: usize, sign: f32| at.iter().map(|(p, _)| p[k] * sign).fold(f32::MIN, f32::max) * sign;
     let (x0, x1, y0, y1) = (edge(0, -1.0) - 4.0, edge(0, 1.0) + 4.0, edge(1, -1.0) - 2.6, edge(1, 1.0) + 2.6);
-    let near = |x: f32, y: f32, folk: bool| at.iter().filter(|a| a.1 || !folk).map(|(p, _)| (p[0] - x).hypot((p[1] - y) / tilt)).fold(99.0, f32::min);
-    let burnt: Vec<[f32; 2]> = cells.iter().filter(|c| c.biome == Nature::Cinder).map(|c| { let (x, y) = centre(c.q, c.r); [x, y * tilt] }).collect();
+    let near = |x: f32, y: f32, folk: bool| {
+        at.iter().filter(|a| a.1 || !folk).map(|(p, _)| (p[0] - x).hypot((p[1] - y) / tilt)).fold(99.0, f32::min)
+    };
+    let burnt: Vec<[f32; 2]> = cells
+        .iter()
+        .filter(|c| c.biome == Nature::Cinder)
+        .map(|c| {
+            let (x, y) = centre(c.q, c.r);
+            [x, y * tilt]
+        })
+        .collect();
     let cold = |s: &Spot, by: f32| burnt.iter().all(|p| (p[0] - s.at[0]).hypot((p[1] - s.at[1]) / tilt) > by);
     let mut spots = Vec::new();
     for j in 0..((y1 - y0) / 1.1) as i32 {
@@ -51,10 +76,28 @@ mod tests {
     use super::*;
 
     fn island() -> Vec<Cell> {
-        (-3..=3).flat_map(|q| (-3..=3).map(move |r| Cell { q, r, biome: Nature::Moss, water: false, hearth: false, clear: q == 0 && r == 0, seed: 7 })).collect()
+        (-3..=3)
+            .flat_map(|q| {
+                (-3..=3).map(move |r| Cell {
+                    q,
+                    r,
+                    biome: Nature::Moss,
+                    water: false,
+                    hearth: false,
+                    clear: q == 0 && r == 0,
+                    seed: 7,
+                })
+            })
+            .collect()
     }
     fn nearest(p: &[f32; 2], cells: &[Cell]) -> f32 {
-        cells.iter().map(|c| { let (x, y) = centre(c.q, c.r); (x - p[0]).hypot(y - p[1] / 0.8) }).fold(99.0, f32::min)
+        cells
+            .iter()
+            .map(|c| {
+                let (x, y) = centre(c.q, c.r);
+                (x - p[0]).hypot(y - p[1] / 0.8)
+            })
+            .fold(99.0, f32::min)
     }
 
     #[test]

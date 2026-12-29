@@ -65,7 +65,8 @@ pub fn load(path: &Path, px: usize) -> Result<crate::render::Image> {
         }
         at += 12 + len;
     }
-    let raw = miniz_oxide::inflate::decompress_to_vec_zlib(&packed).map_err(|e| anyhow::anyhow!("{}: {e}", path.display()))?;
+    let raw = miniz_oxide::inflate::decompress_to_vec_zlib(&packed)
+        .map_err(|e| anyhow::anyhow!("{}: {e}", path.display()))?;
     let stride = px * 4;
     anyhow::ensure!(raw.len() == (stride + 1) * px, "{} is not {px} px", path.display());
     let mut rgba = Vec::with_capacity(stride * px);

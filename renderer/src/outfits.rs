@@ -7,22 +7,54 @@ use crate::look::{Rgb, lin, mix, scale};
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Outfit {
-    Knight, Wizard, Viking, Explorer, Ranger, Samurai, Astronaut, Pirate, Scholar, Pharaoh,
-    Centurion, Miner, Aviator, Plague, Musketeer, Cowboy, Nomad, Ninja, Diver, Arctic,
-    Fox, Wolf, Detective, King, General, Druid, Builder, Wanderer, Crusader, Smith,
-    Robot, Novice,
+    Knight,
+    Wizard,
+    Viking,
+    Explorer,
+    Ranger,
+    Samurai,
+    Astronaut,
+    Pirate,
+    Scholar,
+    Pharaoh,
+    Centurion,
+    Miner,
+    Aviator,
+    Plague,
+    Musketeer,
+    Cowboy,
+    Nomad,
+    Ninja,
+    Diver,
+    Arctic,
+    Fox,
+    Wolf,
+    Detective,
+    King,
+    General,
+    Druid,
+    Builder,
+    Wanderer,
+    Crusader,
+    Smith,
+    Robot,
+    Novice,
 }
 use Outfit::*;
 /// Everyone who can be a session; the last is every agent that is not Claude. (`Novice` is for the little ones.)
 pub const OUTFITS: [Outfit; 31] = [
-    Knight, Wizard, Viking, Explorer, Ranger, Samurai, Astronaut, Pirate, Scholar, Pharaoh,
-    Centurion, Miner, Aviator, Plague, Musketeer, Cowboy, Nomad, Ninja, Diver, Arctic,
-    Fox, Wolf, Detective, King, General, Druid, Builder, Wanderer, Crusader, Smith,
-    Robot,
+    Knight, Wizard, Viking, Explorer, Ranger, Samurai, Astronaut, Pirate, Scholar, Pharaoh, Centurion, Miner, Aviator,
+    Plague, Musketeer, Cowboy, Nomad, Ninja, Diver, Arctic, Fox, Wolf, Detective, King, General, Druid, Builder,
+    Wanderer, Crusader, Smith, Robot,
 ];
 /// How much of the head shows: all of it, what a hood leaves open, or two lights in the dark of a helmet.
 #[derive(Clone, Copy, PartialEq)]
-pub enum Face { Bare, Hooded, Visor, Screen }
+pub enum Face {
+    Bare,
+    Hooded,
+    Visor,
+    Screen,
+}
 impl Outfit {
     pub fn face(self) -> Face {
         match self {
@@ -33,18 +65,42 @@ impl Outfit {
         }
     }
 }
-fn cloth(hex: u32) -> Stuff { Stuff { gloss: 0.10, ..Stuff::matt(lin(hex)) } }
-fn steel() -> Stuff { Stuff::metal(lin(0xbcc5ce)) }
-fn iron() -> Stuff { Stuff::metal(lin(0x727d8a)) }
-fn brass() -> Stuff { Stuff::metal(lin(0xd9a94a)) }
-fn leather() -> Stuff { Stuff { gloss: 0.25, ..Stuff::matt(lin(0x6f4728)) } }
-fn hide() -> Stuff { Stuff { gloss: 0.20, ..Stuff::matt(lin(0x47301f)) } }
-fn felt() -> Stuff { cloth(0x2b2932) }
-fn linen() -> Stuff { cloth(0xe6dcc6) }
-fn bone() -> Stuff { cloth(0xe8dabd) }
-fn khaki() -> Stuff { cloth(0xc9ae7c) }
-fn fur(hex: u32) -> Stuff { Stuff { gloss: 0.02, ..Stuff::matt(lin(hex)) } }
-fn shell() -> Stuff { Stuff { gloss: 0.35, ..Stuff::matt(lin(0xdfe3e6)) } }
+fn cloth(hex: u32) -> Stuff {
+    Stuff { gloss: 0.10, ..Stuff::matt(lin(hex)) }
+}
+fn steel() -> Stuff {
+    Stuff::metal(lin(0xbcc5ce))
+}
+fn iron() -> Stuff {
+    Stuff::metal(lin(0x727d8a))
+}
+fn brass() -> Stuff {
+    Stuff::metal(lin(0xd9a94a))
+}
+fn leather() -> Stuff {
+    Stuff { gloss: 0.25, ..Stuff::matt(lin(0x6f4728)) }
+}
+fn hide() -> Stuff {
+    Stuff { gloss: 0.20, ..Stuff::matt(lin(0x47301f)) }
+}
+fn felt() -> Stuff {
+    cloth(0x2b2932)
+}
+fn linen() -> Stuff {
+    cloth(0xe6dcc6)
+}
+fn bone() -> Stuff {
+    cloth(0xe8dabd)
+}
+fn khaki() -> Stuff {
+    cloth(0xc9ae7c)
+}
+fn fur(hex: u32) -> Stuff {
+    Stuff { gloss: 0.02, ..Stuff::matt(lin(hex)) }
+}
+fn shell() -> Stuff {
+    Stuff { gloss: 0.35, ..Stuff::matt(lin(0xdfe3e6)) }
+}
 const SIDES: [f32; 2] = [-1.0, 1.0];
 
 pub fn suit(p: &Settler) -> Stuff {
@@ -81,8 +137,12 @@ pub fn boots(p: &Settler) -> Stuff {
 }
 
 /// Cuts a hole; what shows inside it is dark.
-fn opening(m: &mut Model, o: V, r: V) { m.egg(o, r, cloth(0x1a1614)).carve(); }
-fn slot(m: &mut Model, o: V, half: V) { m.slab(o, half, 0.018, cloth(0x0c0b0e)).carve(); }
+fn opening(m: &mut Model, o: V, r: V) {
+    m.egg(o, r, cloth(0x1a1614)).carve();
+}
+fn slot(m: &mut Model, o: V, half: V) {
+    m.slab(o, half, 0.018, cloth(0x0c0b0e)).carve();
+}
 /// A cap down to the brow.
 fn cap(m: &mut Model, s: Stuff) {
     m.egg([0.0, 0.050, -0.005], [0.206, 0.180, 0.200], s);
@@ -110,7 +170,17 @@ fn gear(m: &mut Model, p: &Settler) {
             }
             m.rod([0.0, 0.055, 0.195], [0.0, 0.215, -0.09], 0.014, 0.014, brass());
             m.ring([0.0, 0.052, 0.0], 0.203, 0.013, brass());
-            bend(m, &[([0.0, 0.21, -0.02], 0.026), ([0.0, 0.34, -0.05], 0.050), ([0.0, 0.38, -0.17], 0.056), ([0.0, 0.28, -0.29], 0.040), ([0.0, 0.16, -0.32], 0.012)], own);
+            bend(
+                m,
+                &[
+                    ([0.0, 0.21, -0.02], 0.026),
+                    ([0.0, 0.34, -0.05], 0.050),
+                    ([0.0, 0.38, -0.17], 0.056),
+                    ([0.0, 0.28, -0.29], 0.040),
+                    ([0.0, 0.16, -0.32], 0.012),
+                ],
+                own,
+            );
         }
         Crusader => {
             m.cone([0.0, 0.010, 0.0], 0.196, 0.190, 0.185, iron());
@@ -122,7 +192,17 @@ fn gear(m: &mut Model, p: &Settler) {
         }
         Wizard => {
             m.egg([0.0, 0.100, 0.0], [0.330, 0.022, 0.310], deep).turn(-3.0, 0.0, 4.0);
-            bend(m, &[([0.0, 0.11, 0.0], 0.176), ([0.015, 0.31, -0.02], 0.098), ([0.070, 0.44, -0.05], 0.052), ([0.155, 0.49, -0.05], 0.026), ([0.215, 0.45, -0.03], 0.012)], deep);
+            bend(
+                m,
+                &[
+                    ([0.0, 0.11, 0.0], 0.176),
+                    ([0.015, 0.31, -0.02], 0.098),
+                    ([0.070, 0.44, -0.05], 0.052),
+                    ([0.155, 0.49, -0.05], 0.026),
+                    ([0.215, 0.45, -0.03], 0.012),
+                ],
+                deep,
+            );
             m.ring([0.0, 0.135, 0.0], 0.172, 0.021, leather());
             m.slab([0.0, 0.140, 0.186], [0.030, 0.026, 0.012], 0.006, brass());
         }
@@ -131,7 +211,16 @@ fn gear(m: &mut Model, p: &Settler) {
             m.ring([0.0, 0.052, 0.0], 0.203, 0.018, brass());
             m.rod([0.0, 0.055, 0.195], [0.0, 0.225, -0.02], 0.014, 0.014, brass());
             for s in SIDES {
-                bend(m, &[([s * 0.19, 0.10, 0.0], 0.044), ([s * 0.295, 0.145, 0.01], 0.036), ([s * 0.345, 0.250, 0.02], 0.022), ([s * 0.330, 0.340, 0.03], 0.006)], bone());
+                bend(
+                    m,
+                    &[
+                        ([s * 0.19, 0.10, 0.0], 0.044),
+                        ([s * 0.295, 0.145, 0.01], 0.036),
+                        ([s * 0.345, 0.250, 0.02], 0.022),
+                        ([s * 0.330, 0.340, 0.03], 0.006),
+                    ],
+                    bone(),
+                );
             }
         }
         Explorer => {
@@ -142,7 +231,11 @@ fn gear(m: &mut Model, p: &Settler) {
         }
         Ranger => {
             hood(m, own, true);
-            bend(m, &[([0.150, 0.150, 0.040], 0.010), ([0.215, 0.260, -0.04], 0.024), ([0.235, 0.370, -0.15], 0.006)], bone());
+            bend(
+                m,
+                &[([0.150, 0.150, 0.040], 0.010), ([0.215, 0.260, -0.04], 0.024), ([0.235, 0.370, -0.15], 0.006)],
+                bone(),
+            );
         }
         Novice => hood(m, own, true),
         Samurai => {
@@ -151,14 +244,25 @@ fn gear(m: &mut Model, p: &Settler) {
             cap(m, Stuff::shiny(scale(p.cloth, 0.60)));
             m.egg([0.0, 0.080, 0.165], [0.165, 0.014, 0.070], felt()).turn(2.0, 0.0, 0.0);
             for s in SIDES {
-                bend(m, &[([s * 0.018, 0.105, 0.200], 0.018), ([s * 0.095, 0.180, 0.190], 0.021), ([s * 0.145, 0.280, 0.165], 0.016), ([s * 0.145, 0.370, 0.140], 0.004)], brass());
+                bend(
+                    m,
+                    &[
+                        ([s * 0.018, 0.105, 0.200], 0.018),
+                        ([s * 0.095, 0.180, 0.190], 0.021),
+                        ([s * 0.145, 0.280, 0.165], 0.016),
+                        ([s * 0.145, 0.370, 0.140], 0.004),
+                    ],
+                    brass(),
+                );
             }
             m.ball([0.0, 0.105, 0.200], 0.030, brass());
         }
         Astronaut => {
             m.egg([0.0, 0.005, 0.0], [0.246, 0.240, 0.236], shell());
             opening(m, [0.0, -0.010, 0.215], [0.176, 0.150, 0.170]);
-            m.within(Place::at([0.0, -0.010, 0.158], [90.0, 0.0, 0.0]).sized([1.12, 1.0, 0.96]), |m| { m.ring([0.0; 3], 0.156, 0.018, own); });
+            m.within(Place::at([0.0, -0.010, 0.158], [90.0, 0.0, 0.0]).sized([1.12, 1.0, 0.96]), |m| {
+                m.ring([0.0; 3], 0.156, 0.018, own);
+            });
             for s in SIDES {
                 m.cone([s * 0.242, 0.0, 0.0], 0.058, 0.052, 0.022, iron()).turn(0.0, 0.0, 90.0);
             }
@@ -168,14 +272,28 @@ fn gear(m: &mut Model, p: &Settler) {
             m.egg([0.0, 0.110, 0.0], [0.196, 0.110, 0.190], felt());
             m.egg([0.0, 0.158, 0.085], [0.310, 0.112, 0.034], felt()).turn(-16.0, 0.0, 0.0);
             m.egg([0.0, 0.158, -0.085], [0.310, 0.112, 0.034], felt()).turn(16.0, 0.0, 0.0);
-            bend(m, &[([-0.305, 0.146, 0.112], 0.011), ([-0.19, 0.238, 0.082], 0.011), ([0.0, 0.274, 0.070], 0.011), ([0.19, 0.238, 0.082], 0.011), ([0.305, 0.146, 0.112], 0.011)], brass());
+            bend(
+                m,
+                &[
+                    ([-0.305, 0.146, 0.112], 0.011),
+                    ([-0.19, 0.238, 0.082], 0.011),
+                    ([0.0, 0.274, 0.070], 0.011),
+                    ([0.19, 0.238, 0.082], 0.011),
+                    ([0.305, 0.146, 0.112], 0.011),
+                ],
+                brass(),
+            );
             bend(m, &[([0.240, 0.20, 0.03], 0.016), ([0.330, 0.29, -0.04], 0.034), ([0.320, 0.39, -0.12], 0.010)], own);
         }
         Scholar => {
             m.cone([0.0, 0.130, 0.0], 0.180, 0.164, 0.045, deep);
             m.slab([0.0, 0.186, 0.0], [0.215, 0.013, 0.215], 0.006, felt()).turn(-4.0, 42.0, 0.0);
             m.ball([0.0, 0.208, 0.0], 0.017, brass());
-            bend(m, &[([0.0, 0.208, 0.0], 0.008), ([0.205, 0.198, 0.10], 0.008), ([0.220, 0.09, 0.115], 0.008)], brass());
+            bend(
+                m,
+                &[([0.0, 0.208, 0.0], 0.008), ([0.205, 0.198, 0.10], 0.008), ([0.220, 0.09, 0.115], 0.008)],
+                brass(),
+            );
             m.rod([0.220, 0.09, 0.115], [0.220, 0.03, 0.115], 0.014, 0.020, brass());
         }
         Pharaoh => {
@@ -187,7 +305,16 @@ fn gear(m: &mut Model, p: &Settler) {
             for s in SIDES {
                 m.slab([s * 0.182, -0.165, 0.085], [0.046, 0.115, 0.026], 0.020, band).turn(-6.0, 0.0, s * 5.0);
             }
-            bend(m, &[([0.0, 0.085, 0.190], 0.018), ([0.0, 0.150, 0.215], 0.026), ([0.0, 0.185, 0.200], 0.016), ([0.0, 0.195, 0.230], 0.011)], brass());
+            bend(
+                m,
+                &[
+                    ([0.0, 0.085, 0.190], 0.018),
+                    ([0.0, 0.150, 0.215], 0.026),
+                    ([0.0, 0.185, 0.200], 0.016),
+                    ([0.0, 0.195, 0.230], 0.011),
+                ],
+                brass(),
+            );
         }
         Centurion => {
             m.egg([0.0, 0.250, -0.010], [0.285, 0.150, 0.046], own.striped(0, 0.062, 0.28, scale(p.cloth, 0.6)));
@@ -208,7 +335,8 @@ fn gear(m: &mut Model, p: &Settler) {
             m.ring([0.0, 0.098, -0.004], 0.190, 0.014, hide()).turn(-10.0, 0.0, 0.0);
             for s in SIDES {
                 m.cone([s * 0.074, 0.122, 0.180], 0.060, 0.060, 0.022, brass()).turn(68.0, 0.0, 0.0);
-                m.egg([s * 0.074, 0.130, 0.200], [0.047, 0.047, 0.014], Stuff { gloss: 1.0, ..cloth(0x3d6678) }).turn(-22.0, 0.0, 0.0);
+                m.egg([s * 0.074, 0.130, 0.200], [0.047, 0.047, 0.014], Stuff { gloss: 1.0, ..cloth(0x3d6678) })
+                    .turn(-22.0, 0.0, 0.0);
             }
         }
         Plague => {
@@ -220,13 +348,31 @@ fn gear(m: &mut Model, p: &Settler) {
             m.egg([0.0, 0.105, 0.0], [0.320, 0.022, 0.290], deep).turn(-4.0, 0.0, 9.0);
             m.cone([0.0, 0.180, -0.010], 0.168, 0.128, 0.078, deep).turn(0.0, 0.0, 5.0);
             m.ring([0.0, 0.130, -0.004], 0.168, 0.018, brass()).turn(0.0, 0.0, 6.0);
-            bend(m, &[([0.150, 0.150, 0.060], 0.018), ([0.250, 0.290, 0.0], 0.046), ([0.280, 0.330, -0.140], 0.044), ([0.260, 0.250, -0.270], 0.012)], linen());
+            bend(
+                m,
+                &[
+                    ([0.150, 0.150, 0.060], 0.018),
+                    ([0.250, 0.290, 0.0], 0.046),
+                    ([0.280, 0.330, -0.140], 0.044),
+                    ([0.260, 0.250, -0.270], 0.012),
+                ],
+                linen(),
+            );
         }
         Cowboy => {
             let brown = cloth(0x8b633d);
             m.egg([0.0, 0.098, 0.0], [0.275, 0.018, 0.300], brown);
             for s in SIDES {
-                bend(m, &[([s * 0.215, 0.105, 0.210], 0.020), ([s * 0.300, 0.175, 0.040], 0.026), ([s * 0.300, 0.175, -0.060], 0.026), ([s * 0.215, 0.105, -0.210], 0.020)], brown);
+                bend(
+                    m,
+                    &[
+                        ([s * 0.215, 0.105, 0.210], 0.020),
+                        ([s * 0.300, 0.175, 0.040], 0.026),
+                        ([s * 0.300, 0.175, -0.060], 0.026),
+                        ([s * 0.215, 0.105, -0.210], 0.020),
+                    ],
+                    brown,
+                );
             }
             m.cone([0.0, 0.185, -0.005], 0.170, 0.128, 0.088, brown);
             m.egg([0.0, 0.300, -0.005], [0.040, 0.050, 0.130], brown).carve();
@@ -273,7 +419,11 @@ fn gear(m: &mut Model, p: &Settler) {
             });
         }
         Fox | Wolf => {
-            let (coat, dark, light) = if p.outfit == Fox { (fur(0xb4602c), fur(0x3a2620), fur(0xe6d5bb)) } else { (fur(0x7c7f87), fur(0x3c3e45), fur(0xb9babd)) };
+            let (coat, dark, light) = if p.outfit == Fox {
+                (fur(0xb4602c), fur(0x3a2620), fur(0xe6d5bb))
+            } else {
+                (fur(0x7c7f87), fur(0x3c3e45), fur(0xb9babd))
+            };
             hood(m, coat, false);
             for s in SIDES {
                 m.cone([s * 0.135, 0.215, -0.020], 0.076, 0.008, 0.088, coat).turn(0.0, 0.0, s * -16.0).melt(0.03);
@@ -305,7 +455,17 @@ fn gear(m: &mut Model, p: &Settler) {
             m.egg([0.0, 0.150, 0.060], [0.325, 0.150, 0.034], felt()).turn(-10.0, 0.0, 0.0);
             m.egg([0.0, 0.150, -0.060], [0.325, 0.165, 0.034], felt()).turn(10.0, 0.0, 0.0);
             m.slab([0.0, -0.080, 0.0], [0.40, 0.155, 0.30], 0.01, felt()).carve();
-            bend(m, &[([-0.300, 0.120, 0.080], 0.010), ([-0.20, 0.245, 0.060], 0.010), ([0.0, 0.300, 0.045], 0.010), ([0.20, 0.245, 0.060], 0.010), ([0.300, 0.120, 0.080], 0.010)], brass());
+            bend(
+                m,
+                &[
+                    ([-0.300, 0.120, 0.080], 0.010),
+                    ([-0.20, 0.245, 0.060], 0.010),
+                    ([0.0, 0.300, 0.045], 0.010),
+                    ([0.20, 0.245, 0.060], 0.010),
+                    ([0.300, 0.120, 0.080], 0.010),
+                ],
+                brass(),
+            );
             m.cone([0.115, 0.190, 0.090], 0.044, 0.044, 0.010, own).turn(80.0, 0.0, 0.0);
             m.ball([0.115, 0.192, 0.104], 0.017, brass());
         }
@@ -313,8 +473,25 @@ fn gear(m: &mut Model, p: &Settler) {
             hood(m, deep, false);
             let horn = cloth(0xb79a70);
             for s in SIDES {
-                bend(m, &[([s * 0.110, 0.180, 0.0], 0.026), ([s * 0.200, 0.300, -0.02], 0.022), ([s * 0.225, 0.420, 0.0], 0.016), ([s * 0.180, 0.520, 0.02], 0.006)], horn);
-                bend(m, &[([s * 0.190, 0.290, -0.02], 0.018), ([s * 0.290, 0.340, 0.0], 0.014), ([s * 0.330, 0.430, 0.02], 0.005)], horn);
+                bend(
+                    m,
+                    &[
+                        ([s * 0.110, 0.180, 0.0], 0.026),
+                        ([s * 0.200, 0.300, -0.02], 0.022),
+                        ([s * 0.225, 0.420, 0.0], 0.016),
+                        ([s * 0.180, 0.520, 0.02], 0.006),
+                    ],
+                    horn,
+                );
+                bend(
+                    m,
+                    &[
+                        ([s * 0.190, 0.290, -0.02], 0.018),
+                        ([s * 0.290, 0.340, 0.0], 0.014),
+                        ([s * 0.330, 0.430, 0.02], 0.005),
+                    ],
+                    horn,
+                );
             }
             m.ring([0.0, 0.130, -0.020], 0.186, 0.018, cloth(0x6d8a45)).turn(-8.0, 0.0, 0.0);
         }
@@ -351,13 +528,36 @@ pub fn front(m: &mut Model, p: &Settler) {
     let beard = |m: &mut Model, c: Rgb, down: f32, wide: f32| {
         let s = Stuff { gloss: 0.03, ..Stuff::matt(c) };
         m.egg([0.0, -0.118, 0.085], [wide, 0.080, 0.118], s);
-        bend(m, &[([0.0, -0.140, 0.120], wide * 0.76), ([0.0, -0.140 - down * 0.6, 0.165], wide * 0.52), ([0.0, -0.140 - down, 0.175], 0.022)], s);
+        bend(
+            m,
+            &[
+                ([0.0, -0.140, 0.120], wide * 0.76),
+                ([0.0, -0.140 - down * 0.6, 0.165], wide * 0.52),
+                ([0.0, -0.140 - down, 0.175], 0.022),
+            ],
+            s,
+        );
         for x in SIDES {
-            m.egg([x * 0.044, -0.070, 0.190], [0.050, 0.020, 0.022], Stuff { gloss: 0.03, ..Stuff::matt(mix(c, [1.0; 3], 0.10)) }).turn(0.0, 0.0, x * -14.0);
+            m.egg(
+                [x * 0.044, -0.070, 0.190],
+                [0.050, 0.020, 0.022],
+                Stuff { gloss: 0.03, ..Stuff::matt(mix(c, [1.0; 3], 0.10)) },
+            )
+            .turn(0.0, 0.0, x * -14.0);
         }
     };
-    let moustache = |m: &mut Model, c: Rgb, wide: f32| for x in SIDES {
-        bend(m, &[([x * 0.010, -0.066, 0.200], 0.018), ([x * wide * 0.55, -0.078, 0.190], 0.019), ([x * wide, -0.050, 0.165], 0.006)], Stuff::matt(c));
+    let moustache = |m: &mut Model, c: Rgb, wide: f32| {
+        for x in SIDES {
+            bend(
+                m,
+                &[
+                    ([x * 0.010, -0.066, 0.200], 0.018),
+                    ([x * wide * 0.55, -0.078, 0.190], 0.019),
+                    ([x * wide, -0.050, 0.165], 0.006),
+                ],
+                Stuff::matt(c),
+            );
+        }
     };
     match p.outfit {
         Wizard => beard(m, lin(0xd9d6cf), 0.20, 0.138),
@@ -370,7 +570,9 @@ pub fn front(m: &mut Model, p: &Settler) {
             m.egg([0.0, -0.140, 0.155], [0.024, 0.040, 0.020], Stuff::matt(lin(0x3a2a20)));
         }
         Explorer => moustache(m, lin(0x7b5a3a), 0.085),
-        Pharaoh => { m.rod([0.0, -0.170, 0.130], [0.0, -0.275, 0.175], 0.022, 0.028, brass()); }
+        Pharaoh => {
+            m.rod([0.0, -0.170, 0.130], [0.0, -0.275, 0.175], 0.022, 0.028, brass());
+        }
         Pirate => {
             m.egg([0.068, -0.012, 0.186], [0.042, 0.042, 0.016], cloth(0x141316));
             m.rod([0.068, 0.005, 0.192], [-0.150, 0.085, 0.115], 0.008, 0.008, cloth(0x141316));
@@ -385,12 +587,18 @@ pub fn front(m: &mut Model, p: &Settler) {
             m.egg([0.0, -0.110, 0.008], [0.196, 0.098, 0.198], p.suit());
             m.cone([0.0, -0.180, 0.130], 0.004, 0.100, 0.060, p.suit()).melt(0.03);
         }
-        Nomad => { m.egg([0.0, -0.112, 0.006], [0.196, 0.092, 0.198], linen()); }
+        Nomad => {
+            m.egg([0.0, -0.112, 0.006], [0.196, 0.092, 0.198], linen());
+        }
         Plague => {
             for x in SIDES {
                 m.ring([x * 0.068, -0.012, 0.194], 0.040, 0.010, leather()).turn(86.0, x * 14.0, 0.0);
             }
-            bend(m, &[([0.0, -0.062, 0.170], 0.056), ([0.0, -0.080, 0.300], 0.036), ([0.0, -0.140, 0.390], 0.008)], bone());
+            bend(
+                m,
+                &[([0.0, -0.062, 0.170], 0.056), ([0.0, -0.080, 0.300], 0.036), ([0.0, -0.140, 0.390], 0.008)],
+                bone(),
+            );
         }
         _ => {}
     }
@@ -402,24 +610,55 @@ pub fn screen(m: &mut Model, p: &Settler, awake: bool, wide: bool) {
     m.slab([0.0, 0.0, 0.150], [0.156, 0.100, 0.036], 0.032, Stuff { gloss: 0.9, ..cloth(0x10161f) });
     let light = Stuff::glowing(lin(0x7fdcea), 1.6);
     for s in SIDES {
-        m.egg([s * 0.066, 0.0, 0.186], [0.024, if !awake { 0.006 } else if wide { 0.040 } else { 0.030 }, 0.008], light);
+        m.egg(
+            [s * 0.066, 0.0, 0.186],
+            [
+                0.024,
+                if !awake {
+                    0.006
+                } else if wide {
+                    0.040
+                } else {
+                    0.030
+                },
+                0.008,
+            ],
+            light,
+        );
     }
 }
 
 pub fn body(m: &mut Model, p: &Settler) {
     let (own, deep) = (p.suit(), p.deep());
-    let girdle = |m: &mut Model, y: f32, thick: f32, s: Stuff| m.within(Place::at([0.0, y, 0.0], [0.0; 3]).sized([1.10, 1.0, 0.98]), |m| {
-        let r = 0.200 * (1.0 - ((y - 0.300) / 0.290).powi(2)).max(0.0).sqrt();
-        m.ring([0.0; 3], r, thick, s);
-    });
+    let girdle = |m: &mut Model, y: f32, thick: f32, s: Stuff| {
+        m.within(Place::at([0.0, y, 0.0], [0.0; 3]).sized([1.10, 1.0, 0.98]), |m| {
+            let r = 0.200 * (1.0 - ((y - 0.300) / 0.290).powi(2)).max(0.0).sqrt();
+            m.ring([0.0; 3], r, thick, s);
+        })
+    };
     let belt = |m: &mut Model, s: Stuff| {
         girdle(m, 0.235, 0.022, s);
         m.slab([0.0, 0.235, 0.212], [0.034, 0.028, 0.012], 0.006, brass());
     };
-    let strap = |m: &mut Model, s: Stuff| bend(m, &[([-0.170, 0.440, 0.090], 0.018), ([-0.060, 0.370, 0.190], 0.018), ([0.080, 0.270, 0.200], 0.018), ([0.200, 0.190, 0.090], 0.018)], s);
-    let tabard = |m: &mut Model, s: Stuff| { m.egg([0.0, 0.285, 0.032], [0.140, 0.262, 0.182], s); };
-    let pads = |m: &mut Model, s: Stuff| for x in SIDES {
-        m.egg([x * 0.190, 0.440, 0.0], [0.082, 0.062, 0.090], s).turn(0.0, 0.0, x * -20.0);
+    let strap = |m: &mut Model, s: Stuff| {
+        bend(
+            m,
+            &[
+                ([-0.170, 0.440, 0.090], 0.018),
+                ([-0.060, 0.370, 0.190], 0.018),
+                ([0.080, 0.270, 0.200], 0.018),
+                ([0.200, 0.190, 0.090], 0.018),
+            ],
+            s,
+        )
+    };
+    let tabard = |m: &mut Model, s: Stuff| {
+        m.egg([0.0, 0.285, 0.032], [0.140, 0.262, 0.182], s);
+    };
+    let pads = |m: &mut Model, s: Stuff| {
+        for x in SIDES {
+            m.egg([x * 0.190, 0.440, 0.0], [0.082, 0.062, 0.090], s).turn(0.0, 0.0, x * -20.0);
+        }
     };
     match p.outfit {
         Knight => {
@@ -463,7 +702,13 @@ pub fn body(m: &mut Model, p: &Settler) {
                 girdle(m, y, w, Stuff::shiny(scale(p.cloth, 0.55)));
             }
             for x in SIDES {
-                m.slab([x * 0.232, 0.385, 0.010], [0.022, 0.078, 0.082], 0.016, Stuff::shiny(p.cloth).striped(1, 0.052, 0.24, lin(0x1c1a20))).turn(0.0, 0.0, x * 20.0);
+                m.slab(
+                    [x * 0.232, 0.385, 0.010],
+                    [0.022, 0.078, 0.082],
+                    0.016,
+                    Stuff::shiny(p.cloth).striped(1, 0.052, 0.24, lin(0x1c1a20)),
+                )
+                .turn(0.0, 0.0, x * 20.0);
             }
             girdle(m, 0.215, 0.026, linen());
         }
@@ -494,7 +739,8 @@ pub fn body(m: &mut Model, p: &Settler) {
         Pharaoh => {
             girdle(m, 0.440, 0.050, brass());
             girdle(m, 0.385, 0.022, own);
-            m.slab([0.0, 0.150, 0.190], [0.046, 0.110, 0.018], 0.008, own.striped(1, 0.05, 0.4, lin(0xd6ab48))).turn(6.0, 0.0, 0.0);
+            m.slab([0.0, 0.150, 0.190], [0.046, 0.110, 0.018], 0.008, own.striped(1, 0.05, 0.4, lin(0xd6ab48)))
+                .turn(6.0, 0.0, 0.0);
             belt(m, brass());
         }
         Centurion => {
@@ -561,13 +807,21 @@ pub fn body(m: &mut Model, p: &Settler) {
             strap(m, leather());
             belt(m, leather());
             if p.outfit == Fox {
-                bend(m, &[([0.08, 0.14, -0.18], 0.040), ([0.25, 0.14, -0.25], 0.066), ([0.36, 0.26, -0.24], 0.056)], fur(0xb4602c));
+                bend(
+                    m,
+                    &[([0.08, 0.14, -0.18], 0.040), ([0.25, 0.14, -0.25], 0.066), ([0.36, 0.26, -0.24], 0.056)],
+                    fur(0xb4602c),
+                );
                 m.egg([0.375, 0.315, -0.235], [0.044, 0.060, 0.044], fur(0xe6d5bb)).melt(0.03);
             }
         }
         Detective => {
             for x in SIDES {
-                m.slab([x * 0.070, 0.420, 0.170], [0.040, 0.070, 0.016], 0.010, cloth(0x8c7350)).turn(-20.0, x * 16.0, x * 24.0);
+                m.slab([x * 0.070, 0.420, 0.170], [0.040, 0.070, 0.016], 0.010, cloth(0x8c7350)).turn(
+                    -20.0,
+                    x * 16.0,
+                    x * 24.0,
+                );
             }
             m.slab([0.0, 0.400, 0.188], [0.024, 0.090, 0.012], 0.008, own).turn(-10.0, 0.0, 0.0);
             belt(m, leather());
@@ -629,7 +883,9 @@ pub fn signal(m: &mut Model, high: f32) {
     m.ball([0.0, 0.455, 0.0], 0.024, brass());
     let wave = -14.0 + 28.0 * high;
     m.slab([-0.075, 0.335, 0.0], [0.075, 0.092, 0.011], 0.008, amber).turn(0.0, wave, 0.0);
-    m.slab([-0.205, 0.335 - wave * 0.0012, wave * 0.0012], [0.072, 0.086, 0.011], 0.008, amber).turn(0.0, -wave, wave * 0.4).melt(0.02);
+    m.slab([-0.205, 0.335 - wave * 0.0012, wave * 0.0012], [0.072, 0.086, 0.011], 0.008, amber)
+        .turn(0.0, -wave, wave * 0.4)
+        .melt(0.02);
 }
 
 /// What it works with, from its hand upward.
@@ -640,7 +896,15 @@ pub fn tool(m: &mut Model, p: &Settler) {
             m.rod([0.0, -0.20, 0.0], [0.0, 0.280, 0.0], 0.018, 0.020, wood);
             m.ball([0.0, 0.320, 0.0], 0.044, Stuff::glowing(p.cloth, 1.0));
             for (x, z, _) in around(3, 0.040, 0.0) {
-                bend(m, &[([x * 0.4, 0.260, z * 0.4], 0.014), ([x * 1.25, 0.310, z * 1.25], 0.012), ([x * 0.7, 0.375, z * 0.7], 0.004)], wood);
+                bend(
+                    m,
+                    &[
+                        ([x * 0.4, 0.260, z * 0.4], 0.014),
+                        ([x * 1.25, 0.310, z * 1.25], 0.012),
+                        ([x * 0.7, 0.375, z * 0.7], 0.004),
+                    ],
+                    wood,
+                );
             }
         }
         Viking | Wolf | Fox | Ranger => {
@@ -650,7 +914,17 @@ pub fn tool(m: &mut Model, p: &Settler) {
         }
         Explorer | Miner | Arctic | Diver => {
             m.rod([0.0, -0.08, 0.0], [0.0, 0.290, 0.0], 0.018, 0.016, wood);
-            bend(m, &[([-0.150, 0.215, 0.0], 0.006), ([-0.070, 0.275, 0.0], 0.022), ([0.0, 0.290, 0.0], 0.026), ([0.070, 0.275, 0.0], 0.022), ([0.150, 0.215, 0.0], 0.006)], steel());
+            bend(
+                m,
+                &[
+                    ([-0.150, 0.215, 0.0], 0.006),
+                    ([-0.070, 0.275, 0.0], 0.022),
+                    ([0.0, 0.290, 0.0], 0.026),
+                    ([0.070, 0.275, 0.0], 0.022),
+                    ([0.150, 0.215, 0.0], 0.006),
+                ],
+                steel(),
+            );
         }
         Scholar | Detective => {
             m.rod([0.0, -0.05, 0.0], [0.0, 0.130, 0.0], 0.018, 0.016, wood);

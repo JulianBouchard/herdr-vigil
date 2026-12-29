@@ -7,18 +7,38 @@ use crate::par;
 /// What a steep face shows between its top and its foot.
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 #[repr(u8)]
-pub enum Wall { #[default] Same, Leaf, Plaster, Stone, Cloth, Marble, Basalt }
+pub enum Wall {
+    #[default]
+    Same,
+    Leaf,
+    Plaster,
+    Stone,
+    Cloth,
+    Marble,
+    Basalt,
+}
 
 #[derive(Clone, Copy)]
 pub struct Point {
-    pub h: f32, pub sea: f32, pub lake: f32, pub c: Rgb, pub wall: Wall,
+    pub h: f32,
+    pub sea: f32,
+    pub lake: f32,
+    pub c: Rgb,
+    pub wall: Wall,
     /// Of the cinder island, 0 to 1, and how hot it glows there.
-    pub ash: f32, pub fire: f32,
+    pub ash: f32,
+    pub fire: f32,
 }
 
 /// Something held up in the air (a palm's crown, an acacia's): the ground under it stays visible.
 #[derive(Clone, Copy)]
-pub struct Float { pub iy: usize, pub z: f32, pub thick: f32, pub c: Rgb, pub lit: f32 }
+pub struct Float {
+    pub iy: usize,
+    pub z: f32,
+    pub thick: f32,
+    pub c: Rgb,
+    pub lit: f32,
+}
 
 pub struct Grid {
     pub x0: f32,
@@ -48,7 +68,8 @@ impl Grid {
         par::columns(&mut at, rows, |ix, col| {
             let x = x0 + ix as f32 * step;
             let (cx, wx) = spline((x - x0) * COARSE + 1.0);
-            let line: Vec<Macro> = (0..mr).map(|j| Macro::blend([0, 1, 2].map(|k| &coarse[(cx + k - 1) * mr + j]), wx)).collect();
+            let line: Vec<Macro> =
+                (0..mr).map(|j| Macro::blend([0, 1, 2].map(|k| &coarse[(cx + k - 1) * mr + j]), wx)).collect();
             let field = |iy: usize| {
                 let (cy, wy) = spline(iy as f32 * step * COARSE + 1.0);
                 Macro::blend([&line[cy - 1], &line[cy], &line[cy + 1]], wy)

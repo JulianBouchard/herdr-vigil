@@ -38,31 +38,65 @@ const LEVELS: u32 = 4;
 const FOAM_PX: usize = 720; // of a surf picture, two chunks wide (four for the far zoom)
 
 #[derive(Serialize)]
-struct Chunk { level: u32, x: f32, y: f32, size: f32, file: String }
+struct Chunk {
+    level: u32,
+    x: f32,
+    y: f32,
+    size: f32,
+    file: String,
+}
 /// Surf over a square of the map: two pictures that take turns. Level 1 is half as fine, for the far zoom.
 #[derive(Serialize)]
-struct Foam { level: u32, x: f32, y: f32, size: f32, files: [Option<String>; 2] }
+struct Foam {
+    level: u32,
+    x: f32,
+    y: f32,
+    size: f32,
+    files: [Option<String>; 2],
+}
 /// A settlement's sprite, large to small; the hex's middle lies `left`, `up` from its corner, of `span`.
 #[derive(Serialize)]
-struct Built { level: u8, accent: u32, kind: u8, files: Vec<String>, glow: Vec<String> }
+struct Built {
+    level: u8,
+    accent: u32,
+    kind: u8,
+    files: Vec<String>,
+    glow: Vec<String>,
+}
 #[derive(Serialize)]
 struct Manifest {
-    ppu: f32, levels: u32, tilt: f32, chunks: Vec<Chunk>, foam: Vec<Foam>,
-    towns: Vec<Built>, span: f32, left: f32, up: f32,
-    sea: String, glints: [String; 2], clouds: Vec<[String; 2]>,
+    ppu: f32,
+    levels: u32,
+    tilt: f32,
+    chunks: Vec<Chunk>,
+    foam: Vec<Foam>,
+    towns: Vec<Built>,
+    span: f32,
+    left: f32,
+    up: f32,
+    sea: String,
+    glints: [String; 2],
+    clouds: Vec<[String; 2]>,
     /// Where the farms' mills carry their sails.
     mills: Vec<[f32; 2]>,
     wild: wild::Wild,
 }
 
-struct Tile { name: String, image: Option<Image> }
+struct Tile {
+    name: String,
+    image: Option<Image>,
+}
 
 fn main() -> Result<()> {
     let args: Vec<String> = env::args().collect();
-    if let [_, word, out, who @ ..] = args.as_slice() && word == "crew" {
+    if let [_, word, out, who @ ..] = args.as_slice()
+        && word == "crew"
+    {
         return people(Path::new(out), who);
     }
-    if let [_, word, out] = args.as_slice() && word == "sheet" {
+    if let [_, word, out] = args.as_slice()
+        && word == "sheet"
+    {
         return sheet(Path::new(out));
     }
     match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
@@ -70,10 +104,20 @@ fn main() -> Result<()> {
             par::set_threads(rest.first().map_or(Ok(5), |s| s.parse()).context("threads")?);
             return wilds::wilds(Path::new(out));
         }
-        [_, "wilds-sheet", out, rest @ ..] => return wilds::sheet(Path::new(out), rest.first().unwrap_or(&""), rest.get(1).map_or(Ok(240), |s| s.parse()).context("px")?),
+        [_, "wilds-sheet", out, rest @ ..] => {
+            return wilds::sheet(
+                Path::new(out),
+                rest.first().unwrap_or(&""),
+                rest.get(1).map_or(Ok(240), |s| s.parse()).context("px")?,
+            );
+        }
         _ => {}
     }
-    let [_, scene, out, rest @ ..] = args.as_slice() else { bail!("usage: vigil-bake <scene.json> <folder> [ppu] [threads], or vigil-bake crew <folder> [<outfit>-<cloth> ...]") };
+    let [_, scene, out, rest @ ..] = args.as_slice() else {
+        bail!(
+            "usage: vigil-bake <scene.json> <folder> [ppu] [threads], or vigil-bake crew <folder> [<outfit>-<cloth> ...]"
+        )
+    };
     let ppu: f32 = rest.first().map_or(Ok(160.0), |s| s.parse()).context("ppu")?;
     par::set_threads(rest.get(1).map_or(Ok(5), |s| s.parse()).context("threads")?);
     let text = fs::read_to_string(scene).with_context(|| format!("reading {scene}"))?;
@@ -106,15 +150,33 @@ const CREW_VERSION: u32 = 6; // raise it when the people should look different
 const CREW_PX: [usize; 3] = [320, 160, 80];
 /// How the map finds a person's picture: `<dir><outfit>-<cloth>-<pose>-<size>.png`; the feet stand `foot` down it.
 #[derive(Serialize)]
-struct Crew { version: u32, dir: String, outfits: usize, cloths: usize, sizes: [usize; 3], span: f32, foot: f32, who: BTreeSet<String> }
+struct Crew {
+    version: u32,
+    dir: String,
+    outfits: usize,
+    cloths: usize,
+    sizes: [usize; 3],
+    span: f32,
+    foot: f32,
+    who: BTreeSet<String>,
+}
 /// What `crew.json` said before. One without `who` is from when everybody was rendered at once.
 #[derive(Deserialize)]
-struct Before { version: u32, who: Option<BTreeSet<String>> }
+struct Before {
+    version: u32,
+    who: Option<BTreeSet<String>>,
+}
 
 fn person_of(name: &str) -> Result<crew::Settler> {
     let (outfit, cloth) = name.split_once('-').with_context(|| format!("{name}: not <outfit>-<cloth>"))?;
-    let (outfit, cloth): (usize, usize) = (outfit.parse().with_context(|| format!("{name}: the outfit"))?, cloth.parse().with_context(|| format!("{name}: the cloth"))?);
-    let look = outfits::OUTFITS.get(outfit).filter(|_| cloth < crew::CLOTHS.len()).with_context(|| format!("{name}: there is no such person"))?;
+    let (outfit, cloth): (usize, usize) = (
+        outfit.parse().with_context(|| format!("{name}: the outfit"))?,
+        cloth.parse().with_context(|| format!("{name}: the cloth"))?,
+    );
+    let look = outfits::OUTFITS
+        .get(outfit)
+        .filter(|_| cloth < crew::CLOTHS.len())
+        .with_context(|| format!("{name}: there is no such person"))?;
     Ok(crew::Settler::new(*look, cloth))
 }
 
@@ -139,7 +201,10 @@ fn sheet(out: &Path) -> Result<()> {
     png::save(out, &film, w, h)
 }
 
-enum Likeness { Person(crew::Settler, crew::Pose), Extra(extras::Extra) }
+enum Likeness {
+    Person(crew::Settler, crew::Pose),
+    Extra(extras::Extra),
+}
 impl Likeness {
     fn draw(&self, px: usize) -> Image {
         match self {
@@ -153,7 +218,10 @@ impl Likeness {
 fn people(out: &Path, asked: &[String]) -> Result<()> {
     let dir = format!("crew_v{CREW_VERSION}/");
     let list = out.join("crew.json");
-    let before = fs::read_to_string(&list).ok().and_then(|t| serde_json::from_str::<Before>(&t).ok()).filter(|b| b.version == CREW_VERSION);
+    let before = fs::read_to_string(&list)
+        .ok()
+        .and_then(|t| serde_json::from_str::<Before>(&t).ok())
+        .filter(|b| b.version == CREW_VERSION);
     let had = match &before {
         Some(Before { who: None, .. }) => return Ok(()), // everybody is there
         Some(Before { who: Some(who), .. }) => who.clone(),
@@ -163,7 +231,16 @@ fn people(out: &Path, asked: &[String]) -> Result<()> {
     if before.is_some() && new.is_empty() {
         return Ok(());
     }
-    let man = Crew { who: had.union(&new).cloned().collect(), version: CREW_VERSION, dir: dir.clone(), outfits: outfits::OUTFITS.len(), cloths: crew::CLOTHS.len(), sizes: CREW_PX, span: crew::SPAN, foot: crew::FOOT };
+    let man = Crew {
+        who: had.union(&new).cloned().collect(),
+        version: CREW_VERSION,
+        dir: dir.clone(),
+        outfits: outfits::OUTFITS.len(),
+        cloths: crew::CLOTHS.len(),
+        sizes: CREW_PX,
+        span: crew::SPAN,
+        foot: crew::FOOT,
+    };
     let text = serde_json::to_string(&man)?;
     let into = out.join(&dir);
     fs::create_dir_all(&into).with_context(|| format!("making {}", into.display()))?;
@@ -174,7 +251,9 @@ fn people(out: &Path, asked: &[String]) -> Result<()> {
     }
     for name in &new {
         let who = person_of(name)?;
-        names.extend(crew::poses().map(|(pose_name, pose)| (format!("{name}-{pose_name}"), Likeness::Person(who, pose))));
+        names.extend(
+            crew::poses().map(|(pose_name, pose)| (format!("{name}-{pose_name}"), Likeness::Person(who, pose))),
+        );
     }
     par::each(&names, |(name, what)| {
         if into.join(format!("{name}-{}.png", CREW_PX.len() - 1)).exists() {
@@ -260,11 +339,14 @@ fn surf(land: &Land, tilt: f32, chunks: &BTreeMap<(i32, i32), Tile>, out: &Path)
 
 /// What shapes a chunk: every hex near enough to reach into it.
 fn signature(cells: &[Cell], tilt: f32, ppu: f32, x: f32, y: f32) -> Option<u64> {
-    let mut near: Vec<&Cell> = cells.iter().filter(|c| {
-        let (cx, cy) = centre(c.q, c.r);
-        let cy = cy * tilt;
-        cx > x - 4.0 && cx < x + SIZE + 3.0 && cy > y - 3.0 && cy < y + SIZE + 4.0
-    }).collect();
+    let mut near: Vec<&Cell> = cells
+        .iter()
+        .filter(|c| {
+            let (cx, cy) = centre(c.q, c.r);
+            let cy = cy * tilt;
+            cx > x - 4.0 && cx < x + SIZE + 3.0 && cy > y - 3.0 && cy < y + SIZE + 4.0
+        })
+        .collect();
     if near.is_empty() {
         return None;
     }
@@ -286,40 +368,60 @@ fn keep(out: &Path, name: String, make: impl FnOnce() -> Image) -> Result<String
 
 fn towns(list: &[Town], out: &Path, tilt: f32, ppu: f32) -> Result<Vec<Built>> {
     const SIZES: usize = 3;
-    list.iter().map(|&t| {
-        let tag = format!("t{}_{:06x}_{}_v{LOOK_VERSION}_{:x}", t.level, t.accent, t.kind, (tilt.to_bits() ^ ppu.to_bits()) as u16);
-        let name = |glow: &str, i: usize| format!("{tag}{glow}_{i}.png");
-        let (files, glow): (Vec<_>, Vec<_>) = (0..SIZES).map(|i| (name("", i), name("g", i))).unzip();
-        if !files.iter().chain(&glow).all(|f| out.join(f).exists()) {
-            let (mut day, mut lit) = render::town(t, tilt, ppu);
-            for (f, g) in files.iter().zip(&glow) {
-                png::save(&out.join(f), &day.rgba, day.w, day.h)?;
-                png::save(&out.join(g), &lit.rgba, lit.w, lit.h)?;
-                (day, lit) = (render::half_of(&day), render::half_of(&lit));
+    list.iter()
+        .map(|&t| {
+            let tag = format!(
+                "t{}_{:06x}_{}_v{LOOK_VERSION}_{:x}",
+                t.level,
+                t.accent,
+                t.kind,
+                (tilt.to_bits() ^ ppu.to_bits()) as u16
+            );
+            let name = |glow: &str, i: usize| format!("{tag}{glow}_{i}.png");
+            let (files, glow): (Vec<_>, Vec<_>) = (0..SIZES).map(|i| (name("", i), name("g", i))).unzip();
+            if !files.iter().chain(&glow).all(|f| out.join(f).exists()) {
+                let (mut day, mut lit) = render::town(t, tilt, ppu);
+                for (f, g) in files.iter().zip(&glow) {
+                    png::save(&out.join(f), &day.rgba, day.w, day.h)?;
+                    png::save(&out.join(g), &lit.rgba, lit.w, lit.h)?;
+                    (day, lit) = (render::half_of(&day), render::half_of(&lit));
+                }
             }
-        }
-        Ok(Built { level: t.level, accent: t.accent, kind: t.kind, files, glow })
-    }).collect()
+            Ok(Built { level: t.level, accent: t.accent, kind: t.kind, files, glow })
+        })
+        .collect()
 }
 
 fn bake(scene: Scene, out: &Path, ppu: f32) -> Result<Manifest> {
     let tilt = scene.tilt;
     let v = LOOK_VERSION;
-    let clouds = (0..4u32).map(|i| {
-        let (name, dark) = (format!("cloud{i}_v{v}.png"), format!("cloud{i}s_v{v}.png"));
-        if !out.join(&dark).exists() || !out.join(&name).exists() {
-            let c = sky::cloud(960, 560, i + 1);
-            png::save(&out.join(&name), &c.rgba, c.w, c.h)?;
-            let s = sky::shadow_of(&c, 4);
-            png::save(&out.join(&dark), &s.rgba, s.w, s.h)?;
-        }
-        Ok([name, dark])
-    }).collect::<Result<Vec<_>>>()?;
+    let clouds = (0..4u32)
+        .map(|i| {
+            let (name, dark) = (format!("cloud{i}_v{v}.png"), format!("cloud{i}s_v{v}.png"));
+            if !out.join(&dark).exists() || !out.join(&name).exists() {
+                let c = sky::cloud(960, 560, i + 1);
+                png::save(&out.join(&name), &c.rgba, c.w, c.h)?;
+                let s = sky::shadow_of(&c, 4);
+                png::save(&out.join(&dark), &s.rgba, s.w, s.h)?;
+            }
+            Ok([name, dark])
+        })
+        .collect::<Result<Vec<_>>>()?;
     let mut m = Manifest {
-        ppu, levels: LEVELS, tilt, chunks: Vec::new(), foam: Vec::new(),
-        towns: towns(&scene.towns, out, tilt, ppu)?, span: render::SPAN, left: render::LEFT, up: render::UP,
+        ppu,
+        levels: LEVELS,
+        tilt,
+        chunks: Vec::new(),
+        foam: Vec::new(),
+        towns: towns(&scene.towns, out, tilt, ppu)?,
+        span: render::SPAN,
+        left: render::LEFT,
+        up: render::UP,
         sea: keep(out, format!("sea_v{v}.png"), || sky::sea(1024))?,
-        glints: [keep(out, format!("glint0_v{v}.png"), || sky::glint(1024, 240))?, keep(out, format!("glint1_v{v}.png"), || sky::glint(1024, 260))?],
+        glints: [
+            keep(out, format!("glint0_v{v}.png"), || sky::glint(1024, 240))?,
+            keep(out, format!("glint1_v{v}.png"), || sky::glint(1024, 260))?,
+        ],
         clouds,
         mills: Vec::new(),
         wild: wild::Wild::default(),
@@ -357,7 +459,13 @@ fn bake(scene: Scene, out: &Path, ppu: f32) -> Result<Manifest> {
     m.foam = surf(&land, tilt, &level, out)?;
     for l in 0..LEVELS {
         let size = SIZE * (1 << l) as f32;
-        m.chunks.extend(level.iter().map(|(&(cx, cy), t)| Chunk { level: l, x: cx as f32 * size, y: cy as f32 * size, size, file: t.name.clone() }));
+        m.chunks.extend(level.iter().map(|(&(cx, cy), t)| Chunk {
+            level: l,
+            x: cx as f32 * size,
+            y: cy as f32 * size,
+            size,
+            file: t.name.clone(),
+        }));
         if l + 1 == LEVELS {
             break;
         }

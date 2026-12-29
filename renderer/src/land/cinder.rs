@@ -12,7 +12,8 @@ fn plate(x: f32, y: f32) -> (f32, u32) {
     for a in -1..=1 {
         for b in -1..=1 {
             let h = hash(iu + a, iv + b, 303);
-            let d = (u - ((iu + a) as f32 + 0.02 + 0.96 * unit(h))).hypot(v - ((iv + b) as f32 + 0.02 + 0.96 * unit(hash(iv + b, iu + a, 304))));
+            let d = (u - ((iu + a) as f32 + 0.02 + 0.96 * unit(h)))
+                .hypot(v - ((iv + b) as f32 + 0.02 + 0.96 * unit(hash(iv + b, iu + a, 304))));
             if d < first {
                 (first, second, id) = (d, first, h);
             } else if d < second {
@@ -42,9 +43,12 @@ pub fn relief(x: f32, y: f32, flat: f32) -> f32 {
     let tip = (unit(id >> 3) - 0.5) * 0.022 + 0.004 * noise(x * 6.0, y * 6.0, 307);
     let groove = -0.018 * (1.0 - smooth(0.0, 0.045, edge)) * broken(x, y);
     // ropes on the old flows, ripples on the ash
-    let rope = 0.0045 * ((x * 1.3 + y) * 34.0 + 9.0 * fbm(x * 2.2, y * 2.2, 335, 3)).sin() * smooth(0.05, 0.25, fbm(x * 1.1, y * 1.1, 336, 3));
+    let rope = 0.0045
+        * ((x * 1.3 + y) * 34.0 + 9.0 * fbm(x * 2.2, y * 2.2, 335, 3)).sin()
+        * smooth(0.05, 0.25, fbm(x * 1.1, y * 1.1, 336, 3));
     let swell = 0.030 * fbm(x * 2.1, y * 2.1, 337, 3);
-    ((tip + groove + rope) * (1.0 - 0.8 * ash) + 0.026 * ash + swell + 0.006 * fbm(x * 9.0, y * 9.0, 308, 3)) * (1.0 - 0.85 * flat)
+    ((tip + groove + rope) * (1.0 - 0.8 * ash) + 0.026 * ash + swell + 0.006 * fbm(x * 9.0, y * 9.0, 308, 3))
+        * (1.0 - 0.85 * flat)
 }
 
 /// The bare ground's colour, and how hot it is: 0 cold, up to 1 molten.
@@ -64,7 +68,8 @@ pub fn ground(x: f32, y: f32, slope: f32, flat: f32) -> (Rgb, f32) {
     let crack = 1.0 - smooth(0.006, 0.020 + 0.008 * n1, edge);
     c = mix(c, lin(0x141216), 0.85 * crack * broke);
     let ripple = (y * 62.0 + x * 22.0 + 7.0 * fbm(x * 2.0, y * 2.0, 339, 3)).sin();
-    let grey = scale(mix(lin(0x45444c), lin(0x5b5a64), smooth(0.4, 1.0, ash)), 1.0 + 0.07 * n1 + 0.09 * n2 + 0.055 * ripple);
+    let grey =
+        scale(mix(lin(0x45444c), lin(0x5b5a64), smooth(0.4, 1.0, ash)), 1.0 + 0.07 * n1 + 0.09 * n2 + 0.055 * ripple);
     c = mix(c, grey, 0.88 * ash);
     // grit: pale pumice and black glass
     let grit = noise(x * 57.0, y * 57.0, 313);
@@ -74,13 +79,20 @@ pub fn ground(x: f32, y: f32, slope: f32, flat: f32) -> (Rgb, f32) {
 
     let open = 1.0 - smooth(0.0, 0.28, flat);
     let heat = smooth(-0.20, 0.20, fbm(x * 0.95, y * 0.95, 314, 3));
-    let fire = if edge > 0.12 { 0.0 } else {
+    let fire = if edge > 0.12 {
+        0.0
+    } else {
         let core = 1.0 - smooth(0.005, 0.016 + 0.022 * heat * heat, edge);
         let halo = 1.0 - smooth(0.0, 0.12, edge);
         let flicker = 0.80 + 0.35 * noise(x * 8.0, y * 8.0, 315);
-        let wild = heat * (core * flicker + 0.24 * halo * halo) * (1.0 - smooth(0.25, 0.85, ash)) * smooth(0.0, 0.5, broke);
+        let wild =
+            heat * (core * flicker + 0.24 * halo * halo) * (1.0 - smooth(0.25, 0.85, ash)) * smooth(0.0, 0.5, broke);
         // where someone stands, only a thin dull seam out toward the hex's edge
-        let faint = 0.36 * (1.0 - smooth(0.002, 0.010, edge)) * smooth(0.04, 0.20, flat) * (1.0 - smooth(0.35, 0.65, flat)) * smooth(0.0, 0.25, noise(x * 2.3, y * 2.3, 316));
+        let faint = 0.36
+            * (1.0 - smooth(0.002, 0.010, edge))
+            * smooth(0.04, 0.20, flat)
+            * (1.0 - smooth(0.35, 0.65, flat))
+            * smooth(0.0, 0.25, noise(x * 2.3, y * 2.3, 316));
         (wild * open).max(faint * (1.0 - 0.6 * ash))
     };
     (c, fire.clamp(0.0, 1.0))
@@ -88,6 +100,10 @@ pub fn ground(x: f32, y: f32, slope: f32, flat: f32) -> (Rgb, f32) {
 
 /// What a point this hot gives off by itself, and how much of the lit ground it covers.
 pub fn glow(c: Rgb, fire: f32) -> Rgb {
-    let hot = mix([0.34, 0.012, 0.0], mix([1.25, 0.17, 0.004], [2.3, 0.95, 0.13], smooth(0.68, 1.0, fire)), smooth(0.20, 0.72, fire));
+    let hot = mix(
+        [0.34, 0.012, 0.0],
+        mix([1.25, 0.17, 0.004], [2.3, 0.95, 0.13], smooth(0.68, 1.0, fire)),
+        smooth(0.20, 0.72, fire),
+    );
     mix(c, hot, smooth(0.0, 0.62, fire))
 }

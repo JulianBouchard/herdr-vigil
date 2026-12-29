@@ -9,7 +9,16 @@ pub mod cinder;
 pub const SEA_REACH: f32 = 1.7;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Feature { Open, Wood, Mountain, Farm, Stones, Water, Clear, Hearth }
+pub enum Feature {
+    Open,
+    Wood,
+    Mountain,
+    Farm,
+    Stones,
+    Water,
+    Clear,
+    Hearth,
+}
 
 pub struct Land {
     pub cells: Hexes,
@@ -41,10 +50,20 @@ impl Macro {
     /// blend would leave a facet at every coarse sample, and the light shows those.
     pub fn blend(p: [&Macro; 3], w: [f32; 3]) -> Macro {
         let f = |g: fn(&Macro) -> f32| g(p[0]) * w[0] + g(p[1]) * w[1] + g(p[2]) * w[2];
-        let c = |g: fn(&Macro) -> &Rgb| std::array::from_fn(|i| g(p[0])[i] * w[0] + g(p[1])[i] * w[1] + g(p[2])[i] * w[2]);
+        let c =
+            |g: fn(&Macro) -> &Rgb| std::array::from_fn(|i| g(p[0])[i] * w[0] + g(p[1])[i] * w[1] + g(p[2])[i] * w[2]);
         Macro {
-            sea: f(|m| m.sea), lake: f(|m| m.lake), hill: f(|m| m.hill), flat: f(|m| m.flat), snow: f(|m| m.snow), peak: f(|m| m.peak), ash: f(|m| m.ash),
-            grass: c(|m| &m.grass), grass2: c(|m| &m.grass2), soil: c(|m| &m.soil), rock: c(|m| &m.rock),
+            sea: f(|m| m.sea),
+            lake: f(|m| m.lake),
+            hill: f(|m| m.hill),
+            flat: f(|m| m.flat),
+            snow: f(|m| m.snow),
+            peak: f(|m| m.peak),
+            ash: f(|m| m.ash),
+            grass: c(|m| &m.grass),
+            grass2: c(|m| &m.grass2),
+            soil: c(|m| &m.soil),
+            rock: c(|m| &m.rock),
         }
     }
 }
@@ -110,10 +129,13 @@ impl Land {
         let wobble = coast_wobble(x, y);
         let here = self.cells.get(&hex_at(x, y));
         let sea = self.sea(x, y);
-        let lake = if self.shore.is_empty() { -9.0 } else {
+        let lake = if self.shore.is_empty() {
+            -9.0
+        } else {
             let d = nearest(&self.shore, x, y);
             if here.is_some_and(|c| c.water) { d } else { -d }
-        } + wobble * 0.8 - 0.10;
+        } + wobble * 0.8
+            - 0.10;
 
         // the ground's nature: the hexes around, by distance, their borders pushed about by noise
         let (wx, wy) = (x + 0.30 * fbm(x * 1.3, y * 1.3, 21, 3), y + 0.30 * fbm(x * 1.3, y * 1.3, 22, 3));
@@ -157,7 +179,8 @@ impl Land {
             m.hill *= k;
             m.snow *= k;
             m.ash *= k;
-            (m.grass, m.grass2, m.soil, m.rock) = (scale(m.grass, k), scale(m.grass2, k), scale(m.soil, k), scale(m.rock, k));
+            (m.grass, m.grass2, m.soil, m.rock) =
+                (scale(m.grass, k), scale(m.grass2, k), scale(m.soil, k), scale(m.rock, k));
         }
         // rolling ground, quiet under a settlement and at the water
         let roll = (fbm(x * 1.15, y * 1.15, 31, 4) + 0.35).max(0.0);
@@ -192,12 +215,18 @@ impl Land {
     pub fn seam(&self, x: f32, y: f32) -> f32 {
         let (q, r) = hex_at(x, y);
         let (cx, cy) = centre(q, r);
-        let (d, i) = (0..6).map(|i| {
-            let a = std::f32::consts::FRAC_PI_3 * i as f32;
-            (SQ3 / 2.0 - (x - cx) * a.cos() - (y - cy) * a.sin(), i)
-        }).fold((9.0, 0), |a, b| if b.0 < a.0 { b } else { a });
+        let (d, i) = (0..6)
+            .map(|i| {
+                let a = std::f32::consts::FRAC_PI_3 * i as f32;
+                (SQ3 / 2.0 - (x - cx) * a.cos() - (y - cy) * a.sin(), i)
+            })
+            .fold((9.0, 0), |a, b| if b.0 < a.0 { b } else { a });
         let (dq, dr) = DIRS[i];
-        if self.cells.contains_key(&(q, r)) && self.cells.contains_key(&(q + dq, r + dr)) { 1.0 - smooth(0.004, 0.013, d) } else { 0.0 }
+        if self.cells.contains_key(&(q, r)) && self.cells.contains_key(&(q + dq, r + dr)) {
+            1.0 - smooth(0.004, 0.013, d)
+        } else {
+            0.0
+        }
     }
 
     /// The bare ground's colour, before anything stands on it, and how hot it glows.
@@ -208,7 +237,11 @@ impl Land {
         c = mix(c, m.soil, 0.75 * smooth(0.22, 0.42, fbm(x * 3.7, y * 3.7, 74, 3) + 0.07 * n2));
         c = scale(c, 1.0 + 0.10 * n2 + 0.11 * n3);
         let stone = scale(m.rock, 0.86 + 0.24 * fbm(x * 9.0, y * 22.0, 75, 3) + 0.10 * n3);
-        c = mix(c, stone, smooth(0.75, 1.25, slope + 0.25 * n1 + 0.10 * n2) .max(smooth(0.10, 0.30, m.peak + 0.10 * n2)));
+        c = mix(
+            c,
+            stone,
+            smooth(0.75, 1.25, slope + 0.25 * n1 + 0.10 * n2).max(smooth(0.10, 0.30, m.peak + 0.10 * n2)),
+        );
         // snow: on high ground everywhere, on the flat where the land is cold
         let cap = smooth(0.50, 0.66, h + 0.09 * n1 + 0.03 * n2) * (1.0 - smooth(1.5, 2.6, slope));
         let cold = m.snow * smooth(-0.35, 0.05, n1 + 0.2 * n2) * (1.0 - smooth(0.9, 1.6, slope));
@@ -221,7 +254,11 @@ impl Land {
             c = mix(c, burnt, smooth(0.15, 0.80, m.ash));
             fire = heat * smooth(0.45, 0.90, m.ash) * smooth(0.14, 0.34, edge);
             let grain = smooth(0.45, 0.75, noise(x * 70.0, y * 70.0, 76));
-            sand = mix(sand, mix(scale(lin(0x14161f), 1.0 + 0.35 * n3 + 0.15 * n2), lin(0x555a6c), 0.6 * grain), smooth(0.20, 0.65, m.ash));
+            sand = mix(
+                sand,
+                mix(scale(lin(0x14161f), 1.0 + 0.35 * n3 + 0.15 * n2), lin(0x555a6c), 0.6 * grain),
+                smooth(0.20, 0.65, m.ash),
+            );
             shore -= m.ash * (0.10 + 0.09 * fbm(x * 2.3, y * 2.3, 77, 3));
         }
         c = mix(sand, c, smooth(0.13, 0.21, shore));
@@ -240,7 +277,8 @@ fn feature(c: &Cell, cells: &Hexes, k: &Look) -> Feature {
         return Feature::Water;
     }
     // a peak never rises right in front of someone standing behind it
-    let hides = [(0, -1), (1, -1)].iter().any(|d| cells.get(&(c.q + d.0, c.r + d.1)).is_some_and(|n| n.clear || n.hearth));
+    let hides =
+        [(0, -1), (1, -1)].iter().any(|d| cells.get(&(c.q + d.0, c.r + d.1)).is_some_and(|n| n.clear || n.hearth));
     let roll = (c.seed >> 5) % 100;
     if roll < k.mounts && !hides {
         return Feature::Mountain;

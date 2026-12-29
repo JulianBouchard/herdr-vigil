@@ -29,7 +29,22 @@ pub struct Town {
 #[derive(Deserialize, Clone, Hash, Copy, PartialEq, Eq, Debug)]
 #[serde(rename_all = "lowercase")]
 pub enum Nature {
-    Slate, Moss, Pine, Fjord, Lichen, Tarn, Landing, Fallows, Meadow, Forest, Desert, Tundra, Marsh, Heath, Steppe, Cinder,
+    Slate,
+    Moss,
+    Pine,
+    Fjord,
+    Lichen,
+    Tarn,
+    Landing,
+    Fallows,
+    Meadow,
+    Forest,
+    Desert,
+    Tundra,
+    Marsh,
+    Heath,
+    Steppe,
+    Cinder,
 }
 
 #[derive(Deserialize, Clone, Hash)]
