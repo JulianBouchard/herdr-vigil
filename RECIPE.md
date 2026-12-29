@@ -66,4 +66,4 @@ Text is `#e6edf2`, quieter `#8fa1ad`. Warm colours are kept for what needs the p
 - `Enter` shows its live terminal with the keyboard in it; `Esc` returns to the map with the terminal still running.
 - A character dragged to another hex, and a region dragged by its name, are still there after the window restarts.
 - "Stay flat" is not asked again; "Paint it" replaces the hexes with painted land without a restart.
-- `ctrl-shift-l` leaves for the person's own layout, unchanged.
+- `herdr-app do layout.switch --name main` shows the person's own layout, unchanged.

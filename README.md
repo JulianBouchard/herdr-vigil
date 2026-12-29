@@ -23,7 +23,7 @@ git clone https://github.com/JulianBouchard/herdr-vigil && cd herdr-vigil
 cp -R layouts mods themes ~/.config/herdr-app/
 ```
 
-Copy the `layout:vigil` section of [`keys.json`](keys.json) into `~/.config/herdr-app/keys.json`, then run `herdr-app do layout.switch --name vigil`. Your own layout stays as it is: the layout key (`ctrl-shift-l`, or whatever you bound to `layout.switch`) goes back to it.
+Copy the `layout:vigil` section of [`keys.json`](keys.json) into `~/.config/herdr-app/keys.json`, then run `herdr-app do layout.switch --name vigil`. Your own layout stays as it is: `herdr-app do layout.switch --name main` goes back to it (or its name, if you made your own), and the layout key (`ctrl-shift-l`, `⇧⌘L` on a Mac) steps through all of them.
 
 To remove it, switch back and delete `layouts/vigil.*`, `mods/vigil`, `themes/vigil.json`, `data/vigil` and the `layout:vigil` keys.
 
