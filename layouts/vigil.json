@@ -1,0 +1,42 @@
+{
+  "id": "root",
+  "type": "column",
+  "titlebar": "none",
+  "traffic_lights": [14, 15],
+  "background": "#070c12",
+  "theme": "vigil",
+  "toast": "vigil",
+  "font": "JetBrains Mono",
+  "font_size": 13,
+  "preview": "layouts/vigil.svg",
+  "resizable": false,
+  "movable": false,
+  "children": [
+    { "id": "vigil-bar", "type": "block", "size": { "px": 30 }, "window_drag": true, "background": "#070c12",
+      "content": { "mod": "vigil", "props": { "role": "bar" } } },
+    { "id": "vigil-body", "type": "row", "resizable": false, "background": "#070c12",
+      "children": [
+        { "id": "vigil-map", "type": "block", "background": "#070c12",
+          "content": { "mod": "vigil", "props": { "role": "map" } } },
+        { "id": "vigil-mid", "type": "column", "hidden": true, "padding": [12, 0],
+          "children": [
+            { "id": "vigil-in", "type": "column", "radius": 14, "background": "#2e3440", "border": { "width": 1, "color": "#434c5e" },
+              "children": [
+                { "id": "vigil-head", "type": "block", "size": { "px": 66 }, "content": { "mod": "vigil", "props": { "role": "head" } } },
+                { "id": "vigil-view", "type": "stack", "active": "vigil-panes",
+                  "children": [
+                    { "id": "vigil-panes", "type": "block", "background": "#2e3440", "padding": [8, 12],
+                      "content": { "tab": "active", "pane": { "gap": 6, "radius": 8, "background": "#2e3440", "veil": 0.25, "focus_lone": false,
+                        "border": { "width": 1, "color": "#434c5e" }, "focus": { "width": 1, "color": "#88c0d0" } } } },
+                    { "id": "vigil-term", "type": "block", "background": "#2e3440", "padding": [8, 12], "content": { "agent": "focused" } },
+                    { "id": "vigil-read", "type": "block", "content": { "mod": "vigil", "props": { "role": "read" } } },
+                    { "id": "vigil-look", "type": "block", "content": { "mod": "vigil", "props": { "role": "look" } } }
+                  ] },
+                { "id": "vigil-foot", "type": "block", "size": { "px": 40 }, "content": { "mod": "vigil", "props": { "role": "foot" } } }
+              ] }
+          ] },
+        { "id": "vigil-side", "type": "block", "hidden": true, "size": { "px": 296 }, "background": "#070c12",
+          "content": { "mod": "vigil", "props": { "role": "stats" } } }
+      ] }
+  ]
+}

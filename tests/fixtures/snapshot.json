@@ -1,0 +1,120 @@
+{
+ "generatedAt": 1794684000,
+ "viewer": "ada",
+ "regions": [
+  {
+   "id": "capital",
+   "name": "Capital",
+   "at": {
+    "q": 0,
+    "r": 0
+   }
+  },
+  {
+   "id": "search",
+   "name": "Search",
+   "at": {
+    "q": 5,
+    "r": -2
+   }
+  },
+  {
+   "id": "landing",
+   "name": "The Landing",
+   "color": null,
+   "rules": [],
+   "biome": "landing"
+  },
+  {
+   "id": "fallows",
+   "name": "The Fallows",
+   "color": null,
+   "rules": [],
+   "biome": "fallows",
+   "size": 1
+  }
+ ],
+ "sessions": [
+  {
+   "id": "6f1c2d3e-4a5b-4c6d-8e7f-0a1b2c3d4e5f",
+   "title": "Rework search ranking",
+   "project": "~/src/app",
+   "branch": "rework-search-ranking",
+   "turn": "working",
+   "since": 1794680000,
+   "needs": null,
+   "openPrs": [],
+   "liveTasks": [],
+   "plan": {
+    "goal": "",
+    "steps": []
+   },
+   "map": {
+    "region": "search",
+    "x": 1,
+    "y": 0
+   },
+   "terminal": {
+    "kind": "herdr",
+    "sendable": true,
+    "address": "t1"
+   }
+  },
+  {
+   "id": "2e6f7a8b-9c0d-4e5f-8a6b-7c8d9e0f1a2b",
+   "title": "Answer the review",
+   "project": "~/src/site",
+   "turn": "your_move",
+   "since": 1794682000,
+   "needs": {
+    "reason": "review",
+    "waitFrom": 1794683000,
+    "band": "hot",
+    "seen": false,
+    "queued": true,
+    "rank": 1,
+    "ask": "Two threads are open"
+   },
+   "openPrs": [
+    {
+     "number": 4,
+     "status": "unresolved",
+     "url": "https://github.com/example/site/pull/4"
+    }
+   ],
+   "liveTasks": [],
+   "map": {
+    "region": "capital",
+    "x": 1,
+    "y": 0
+   },
+   "terminal": {
+    "kind": "herdr",
+    "sendable": true,
+    "address": "t2"
+   }
+  },
+  {
+   "id": "3f7a8b9c-0d1e-4f6a-9b7c-8d9e0f1a2b3c",
+   "title": "Try a new parser",
+   "project": "~/src/app",
+   "turn": "your_move",
+   "since": 1794600000,
+   "needs": null,
+   "openPrs": [],
+   "liveTasks": [],
+   "map": {
+    "region": "search"
+   },
+   "terminal": {
+    "kind": "herdr",
+    "sendable": true,
+    "address": "t3"
+   }
+  }
+ ],
+ "edges": {
+  "spawned": []
+ },
+ "families": []
+}

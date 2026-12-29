@@ -1,0 +1,1562 @@
+{
+ "team": "BUG",
+ "url": "https://linear.app/pigeonhole/team/BUG/triage",
+ "at": 1798451232,
+ "stale": false,
+ "why": null,
+ "totals": {
+  "open": 581,
+  "reports": 5342,
+  "opened24": 19,
+  "closed24": 0,
+  "reports24": 165,
+  "reportsPrev24": 133,
+  "openedAvg": 21.4,
+  "closedAvg": 4,
+  "reportsAvg": 184,
+  "mood": "fire",
+  "next": {
+   "merge": 1,
+   "decision": 0,
+   "fix": 0,
+   "working": 3,
+   "held": 0,
+   "assigned": 2,
+   "unowned": 575
+  }
+ },
+ "days": [
+  {
+   "day": "2026-12-15",
+   "opened": 32,
+   "closed": 132,
+   "reports": 307
+  },
+  {
+   "day": "2026-12-16",
+   "opened": 24,
+   "closed": 6,
+   "reports": 214
+  },
+  {
+   "day": "2026-12-17",
+   "opened": 41,
+   "closed": 3,
+   "reports": 236
+  },
+  {
+   "day": "2026-12-18",
+   "opened": 18,
+   "closed": 9,
+   "reports": 190
+  },
+  {
+   "day": "2026-12-19",
+   "opened": 7,
+   "closed": 0,
+   "reports": 96
+  },
+  {
+   "day": "2026-12-20",
+   "opened": 9,
+   "closed": 1,
+   "reports": 88
+  },
+  {
+   "day": "2026-12-21",
+   "opened": 28,
+   "closed": 4,
+   "reports": 201
+  },
+  {
+   "day": "2026-12-22",
+   "opened": 30,
+   "closed": 8,
+   "reports": 229
+  },
+  {
+   "day": "2026-12-23",
+   "opened": 22,
+   "closed": 2,
+   "reports": 176
+  },
+  {
+   "day": "2026-12-24",
+   "opened": 26,
+   "closed": 5,
+   "reports": 193
+  },
+  {
+   "day": "2026-12-25",
+   "opened": 17,
+   "closed": 6,
+   "reports": 207
+  },
+  {
+   "day": "2026-12-26",
+   "opened": 11,
+   "closed": 1,
+   "reports": 112
+  },
+  {
+   "day": "2026-12-27",
+   "opened": 16,
+   "closed": 6,
+   "reports": 133
+  },
+  {
+   "day": "2026-12-28",
+   "opened": 19,
+   "closed": 0,
+   "reports": 165
+  }
+ ],
+ "camps": [
+  {
+   "id": "data",
+   "name": "Data",
+   "species": "slime",
+   "open": 227,
+   "reports": 2604,
+   "opened24": 4,
+   "closed24": 0,
+   "reports24": 90,
+   "level": 3
+  },
+  {
+   "id": "submissions",
+   "name": "Submissions",
+   "species": "rock",
+   "open": 96,
+   "reports": 1102,
+   "opened24": 5,
+   "closed24": 0,
+   "reports24": 31,
+   "level": 2
+  },
+  {
+   "id": "messages",
+   "name": "Messages",
+   "species": "air",
+   "open": 112,
+   "reports": 884,
+   "opened24": 3,
+   "closed24": 0,
+   "reports24": 22,
+   "level": 2
+  },
+  {
+   "id": "platform",
+   "name": "Platform UI",
+   "species": "wood",
+   "open": 71,
+   "reports": 402,
+   "opened24": 4,
+   "closed24": 0,
+   "reports24": 11,
+   "level": 1
+  },
+  {
+   "id": "features",
+   "name": "Features",
+   "species": "ice",
+   "open": 48,
+   "reports": 210,
+   "opened24": 2,
+   "closed24": 0,
+   "reports24": 8,
+   "level": 1
+  },
+  {
+   "id": "other",
+   "name": "Other",
+   "species": "lava",
+   "open": 27,
+   "reports": 140,
+   "opened24": 1,
+   "closed24": 0,
+   "reports24": 3,
+   "level": 0
+  }
+ ],
+ "monsters": [
+  {
+   "id": "BUG-12",
+   "title": "Locker door stays shut after the courier confirms a drop-off in the app",
+   "url": "https://linear.app/pigeonhole/issue/BUG-12",
+   "camp": "submissions",
+   "species": "rock",
+   "reports": 514,
+   "blocked": 11,
+   "r24": 5,
+   "prev24": 4,
+   "avg": 3.1,
+   "days": [
+    3,
+    5,
+    3,
+    1,
+    4,
+    5,
+    2,
+    2,
+    5,
+    4,
+    1,
+    3,
+    4,
+    5
+   ],
+   "tier": 5,
+   "rank": 1,
+   "mover": 6,
+   "trend": "up",
+   "created": 1795513632,
+   "status": "In Progress",
+   "hold": "location",
+   "cluster": null,
+   "assignee": "Noor",
+   "parts": [
+    "BUG-12"
+   ],
+   "fighters": [
+    {
+     "session": "s1",
+     "why": "its branch names it"
+    }
+   ],
+   "pr": null,
+   "next": {
+    "kind": "working",
+    "text": "a session is on it"
+   },
+   "share": 2
+  },
+  {
+   "id": "BUG-491",
+   "title": "Parcel count on the home screen disagrees with the list below it",
+   "url": "https://linear.app/pigeonhole/issue/BUG-491",
+   "camp": "data",
+   "species": "slime",
+   "reports": 388,
+   "blocked": 7,
+   "r24": 21,
+   "prev24": 9,
+   "avg": 8.4,
+   "days": [
+    13,
+    11,
+    4,
+    7,
+    13,
+    8,
+    3,
+    10,
+    13,
+    6,
+    5,
+    12,
+    9,
+    21
+   ],
+   "tier": 5,
+   "rank": 2,
+   "mover": 1,
+   "trend": "up",
+   "created": 1795595032,
+   "status": "In Review",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-491"
+   ],
+   "fighters": [
+    {
+     "session": "s2",
+     "why": "atlas tickets take"
+    }
+   ],
+   "pr": {
+    "number": 929,
+    "status": "review",
+    "url": "https://github.com/pigeonhole/app/pull/929"
+   },
+   "next": {
+    "kind": "working",
+    "text": "PR #929 is open"
+   },
+   "share": 5
+  },
+  {
+   "id": "BUG-77",
+   "title": "Pickup code arrives twice, with two different numbers",
+   "url": "https://linear.app/pigeonhole/issue/BUG-77",
+   "camp": "messages",
+   "species": "air",
+   "reports": 301,
+   "blocked": 4,
+   "r24": 2,
+   "prev24": 6,
+   "avg": 5,
+   "days": [
+    8,
+    3,
+    3,
+    7,
+    7,
+    2,
+    4,
+    8,
+    5,
+    2,
+    5,
+    8,
+    6,
+    2
+   ],
+   "tier": 5,
+   "rank": 3,
+   "mover": 13,
+   "trend": "down",
+   "created": 1795676432,
+   "status": "In Progress",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-77"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "working",
+    "text": "In Progress, no owner"
+   },
+   "share": 3
+  },
+  {
+   "id": "BUG-1060",
+   "title": "Courier names are stored once per route, so one person shows up five times",
+   "url": "https://linear.app/pigeonhole/issue/BUG-1060",
+   "camp": "data",
+   "species": "slime",
+   "reports": 262,
+   "blocked": 0,
+   "r24": 14,
+   "prev24": 12,
+   "avg": 9,
+   "days": [
+    10,
+    4,
+    10,
+    14,
+    7,
+    4,
+    12,
+    13,
+    5,
+    6,
+    14,
+    11,
+    12,
+    14
+   ],
+   "tier": 5,
+   "rank": 4,
+   "mover": 2,
+   "trend": "up",
+   "created": 1795757832,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-1060"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 5
+  },
+  {
+   "id": "BUG-233",
+   "title": "Map of lockers goes blank when the phone is turned sideways",
+   "url": "https://linear.app/pigeonhole/issue/BUG-233",
+   "camp": "platform",
+   "species": "wood",
+   "reports": 187,
+   "blocked": 3,
+   "r24": 0,
+   "prev24": 2,
+   "avg": 2.3,
+   "days": [
+    1,
+    2,
+    4,
+    3,
+    1,
+    2,
+    4,
+    2,
+    1,
+    3,
+    3,
+    1,
+    2,
+    0
+   ],
+   "tier": 4,
+   "rank": 5,
+   "mover": null,
+   "trend": "down",
+   "created": 1795839232,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": "Mira",
+   "parts": [
+    "BUG-233"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "assigned",
+    "text": "not started, with Mira"
+   },
+   "share": 1
+  },
+  {
+   "id": "BUG-903",
+   "title": "Return labels are refused for parcels over five kilos",
+   "url": "https://linear.app/pigeonhole/issue/BUG-903",
+   "camp": "submissions",
+   "species": "rock",
+   "reports": 143,
+   "blocked": 9,
+   "r24": 8,
+   "prev24": 1,
+   "avg": 2,
+   "days": [
+    1,
+    2,
+    3,
+    1,
+    1,
+    3,
+    3,
+    1,
+    2,
+    3,
+    2,
+    1,
+    1,
+    8
+   ],
+   "tier": 4,
+   "rank": 6,
+   "mover": 4,
+   "trend": "up",
+   "created": 1795920632,
+   "status": "In Review",
+   "hold": "carrier",
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-903"
+   ],
+   "fighters": [
+    {
+     "session": "s3",
+     "why": "its last prompt names it"
+    }
+   ],
+   "pr": {
+    "number": 944,
+    "status": "green",
+    "url": "https://github.com/pigeonhole/app/pull/944"
+   },
+   "next": {
+    "kind": "merge",
+    "text": "PR #944 is green: merge it"
+   },
+   "share": 1
+  },
+  {
+   "id": "BUG-318",
+   "title": "Reminder is sent after the parcel was already collected",
+   "url": "https://linear.app/pigeonhole/issue/BUG-318",
+   "camp": "messages",
+   "species": "air",
+   "reports": 118,
+   "blocked": 0,
+   "r24": 6,
+   "prev24": 6,
+   "avg": 5.6,
+   "days": [
+    5,
+    9,
+    6,
+    2,
+    6,
+    9,
+    4,
+    3,
+    8,
+    8,
+    3,
+    4,
+    6,
+    6
+   ],
+   "tier": 4,
+   "rank": 7,
+   "mover": 5,
+   "trend": "flat",
+   "created": 1796002032,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-318"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 3
+  },
+  {
+   "id": "BUG-640",
+   "title": "Let a neighbour collect a parcel with a one-time code",
+   "url": "https://linear.app/pigeonhole/issue/BUG-640",
+   "camp": "features",
+   "species": "ice",
+   "reports": 96,
+   "blocked": 0,
+   "r24": 3,
+   "prev24": 1,
+   "avg": 1.4,
+   "days": [
+    2,
+    2,
+    1,
+    1,
+    2,
+    2,
+    1,
+    1,
+    2,
+    1,
+    1,
+    2,
+    1,
+    3
+   ],
+   "tier": 3,
+   "rank": 8,
+   "mover": 10,
+   "trend": "up",
+   "created": 1796083432,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-640"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 1
+  },
+  {
+   "id": "BUG-41",
+   "title": "Old locker addresses still offered at checkout",
+   "url": "https://linear.app/pigeonhole/issue/BUG-41",
+   "camp": "data",
+   "species": "slime",
+   "reports": 84,
+   "blocked": 2,
+   "r24": 0,
+   "prev24": 0,
+   "avg": 0.3,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tier": 3,
+   "rank": 9,
+   "mover": null,
+   "trend": "down",
+   "created": 1796164832,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-41"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 0
+  },
+  {
+   "id": "BUG-877",
+   "title": "Sign-in loops on the courier tablet after an update",
+   "url": "https://linear.app/pigeonhole/issue/BUG-877",
+   "camp": "platform",
+   "species": "wood",
+   "reports": 71,
+   "blocked": 1,
+   "r24": 4,
+   "prev24": 0,
+   "avg": 0.6,
+   "days": [
+    1,
+    0,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    4
+   ],
+   "tier": 3,
+   "rank": 10,
+   "mover": 8,
+   "trend": "up",
+   "created": 1796246232,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": "Theo",
+   "parts": [
+    "BUG-877"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "assigned",
+    "text": "not started, with Theo"
+   },
+   "share": 0
+  },
+  {
+   "id": "BUG-512",
+   "title": "Nightly export to the accounting tool stops halfway",
+   "url": "https://linear.app/pigeonhole/issue/BUG-512",
+   "camp": "other",
+   "species": "lava",
+   "reports": 63,
+   "blocked": 0,
+   "r24": 1,
+   "prev24": 3,
+   "avg": 2.6,
+   "days": [
+    2,
+    1,
+    4,
+    3,
+    1,
+    2,
+    4,
+    3,
+    1,
+    3,
+    4,
+    2,
+    3,
+    1
+   ],
+   "tier": 3,
+   "rank": 11,
+   "mover": 17,
+   "trend": "down",
+   "created": 1796327632,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-512"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 1
+  },
+  {
+   "id": "BUG-290",
+   "title": "Messages in German show the English sign-off",
+   "url": "https://linear.app/pigeonhole/issue/BUG-290",
+   "camp": "messages",
+   "species": "air",
+   "reports": 52,
+   "blocked": 0,
+   "r24": 0,
+   "prev24": 1,
+   "avg": 1.1,
+   "days": [
+    0,
+    1,
+    2,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    2,
+    1,
+    0,
+    1,
+    0
+   ],
+   "tier": 3,
+   "rank": 12,
+   "mover": null,
+   "trend": "down",
+   "created": 1796409032,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-290"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 1
+  },
+  {
+   "id": "BUG-955",
+   "title": "Photo proof upload fails on slow connections",
+   "url": "https://linear.app/pigeonhole/issue/BUG-955",
+   "camp": "submissions",
+   "species": "rock",
+   "reports": 47,
+   "blocked": 2,
+   "r24": 9,
+   "prev24": 2,
+   "avg": 1.6,
+   "days": [
+    1,
+    2,
+    2,
+    1,
+    2,
+    3,
+    1,
+    1,
+    2,
+    2,
+    1,
+    1,
+    2,
+    9
+   ],
+   "tier": 2,
+   "rank": 13,
+   "mover": 3,
+   "trend": "up",
+   "created": 1796490432,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-955"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 1
+  },
+  {
+   "id": "BUG-134",
+   "title": "Duplicate accounts for the same phone number",
+   "url": "https://linear.app/pigeonhole/issue/BUG-134",
+   "camp": "data",
+   "species": "slime",
+   "reports": 41,
+   "blocked": 0,
+   "r24": 0,
+   "prev24": 0,
+   "avg": 0,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tier": 2,
+   "rank": 14,
+   "mover": null,
+   "trend": "quiet",
+   "created": 1796571832,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-134"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 0
+  },
+  {
+   "id": "BUG-702",
+   "title": "Dark mode hides the locker number on the pickup card",
+   "url": "https://linear.app/pigeonhole/issue/BUG-702",
+   "camp": "platform",
+   "species": "wood",
+   "reports": 38,
+   "blocked": 0,
+   "r24": 2,
+   "prev24": 2,
+   "avg": 2,
+   "days": [
+    3,
+    2,
+    1,
+    2,
+    3,
+    1,
+    1,
+    3,
+    3,
+    1,
+    2,
+    3,
+    2,
+    2
+   ],
+   "tier": 2,
+   "rank": 15,
+   "mover": 12,
+   "trend": "flat",
+   "created": 1796653232,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-702"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 1
+  },
+  {
+   "id": "BUG-88",
+   "title": "Weekly digest for building managers",
+   "url": "https://linear.app/pigeonhole/issue/BUG-88",
+   "camp": "features",
+   "species": "ice",
+   "reports": 33,
+   "blocked": 0,
+   "r24": 0,
+   "prev24": 0,
+   "avg": 0.1,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tier": 2,
+   "rank": 16,
+   "mover": null,
+   "trend": "down",
+   "created": 1796734632,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-88"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 0
+  },
+  {
+   "id": "BUG-815",
+   "title": "Text message cuts off the last digit of long codes",
+   "url": "https://linear.app/pigeonhole/issue/BUG-815",
+   "camp": "messages",
+   "species": "air",
+   "reports": 27,
+   "blocked": 1,
+   "r24": 5,
+   "prev24": 5,
+   "avg": 3.9,
+   "days": [
+    3,
+    2,
+    5,
+    6,
+    2,
+    3,
+    6,
+    5,
+    2,
+    4,
+    6,
+    4,
+    5,
+    5
+   ],
+   "tier": 2,
+   "rank": 17,
+   "mover": 7,
+   "trend": "flat",
+   "created": 1796816032,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-815"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 2
+  },
+  {
+   "id": "BUG-367",
+   "title": "Opening hours imported in the wrong time zone",
+   "url": "https://linear.app/pigeonhole/issue/BUG-367",
+   "camp": "data",
+   "species": "slime",
+   "reports": 22,
+   "blocked": 0,
+   "r24": 1,
+   "prev24": 0,
+   "avg": 0.4,
+   "days": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1
+   ],
+   "tier": 2,
+   "rank": 18,
+   "mover": 14,
+   "trend": "flat",
+   "created": 1796897432,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-367"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 0
+  },
+  {
+   "id": "BUG-449",
+   "title": "Staging data leaks into the demo account",
+   "url": "https://linear.app/pigeonhole/issue/BUG-449",
+   "camp": "other",
+   "species": "lava",
+   "reports": 19,
+   "blocked": 0,
+   "r24": 0,
+   "prev24": 0,
+   "avg": 0,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tier": 1,
+   "rank": 19,
+   "mover": null,
+   "trend": "quiet",
+   "created": 1796978832,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-449"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 0
+  },
+  {
+   "id": "BUG-1001",
+   "title": "Button to report a damaged box does nothing on old phones",
+   "url": "https://linear.app/pigeonhole/issue/BUG-1001",
+   "camp": "platform",
+   "species": "wood",
+   "reports": 16,
+   "blocked": 0,
+   "r24": 3,
+   "prev24": 0,
+   "avg": 0,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    3
+   ],
+   "tier": 1,
+   "rank": 20,
+   "mover": 9,
+   "trend": "new",
+   "created": 1798426032,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-1001"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 0
+  },
+  {
+   "id": "BUG-776",
+   "title": "Courier can't mark a locker as full",
+   "url": "https://linear.app/pigeonhole/issue/BUG-776",
+   "camp": "submissions",
+   "species": "rock",
+   "reports": 13,
+   "blocked": 1,
+   "r24": 1,
+   "prev24": 2,
+   "avg": 1,
+   "days": [
+    2,
+    1,
+    0,
+    1,
+    2,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    1
+   ],
+   "tier": 1,
+   "rank": 21,
+   "mover": 16,
+   "trend": "flat",
+   "created": 1797141632,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-776"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 1
+  },
+  {
+   "id": "BUG-150",
+   "title": "Search parcels by sender",
+   "url": "https://linear.app/pigeonhole/issue/BUG-150",
+   "camp": "features",
+   "species": "ice",
+   "reports": 11,
+   "blocked": 0,
+   "r24": 0,
+   "prev24": 1,
+   "avg": 0.6,
+   "days": [
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    0
+   ],
+   "tier": 1,
+   "rank": 22,
+   "mover": null,
+   "trend": "down",
+   "created": 1797223032,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-150"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 0
+  },
+  {
+   "id": "BUG-988",
+   "title": "Locker sizes swapped for the newest model",
+   "url": "https://linear.app/pigeonhole/issue/BUG-988",
+   "camp": "data",
+   "species": "slime",
+   "reports": 8,
+   "blocked": 0,
+   "r24": 2,
+   "prev24": 0,
+   "avg": 0,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2
+   ],
+   "tier": 1,
+   "rank": 23,
+   "mover": 11,
+   "trend": "flat",
+   "created": 1797304432,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-988"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 0
+  },
+  {
+   "id": "BUG-205",
+   "title": "Invoice PDF has a second empty page",
+   "url": "https://linear.app/pigeonhole/issue/BUG-205",
+   "camp": "other",
+   "species": "lava",
+   "reports": 4,
+   "blocked": 0,
+   "r24": 0,
+   "prev24": 0,
+   "avg": 0.1,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tier": 0,
+   "rank": 24,
+   "mover": null,
+   "trend": "down",
+   "created": 1797385832,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-205"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 0
+  },
+  {
+   "id": "BUG-1012",
+   "title": "Push notice opens the wrong parcel",
+   "url": "https://linear.app/pigeonhole/issue/BUG-1012",
+   "camp": "messages",
+   "species": "air",
+   "reports": 3,
+   "blocked": 0,
+   "r24": 1,
+   "prev24": 0,
+   "avg": 0,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "tier": 0,
+   "rank": 25,
+   "mover": 15,
+   "trend": "flat",
+   "created": 1797467232,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-1012"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 0
+  },
+  {
+   "id": "BUG-1018",
+   "title": "Tooltip overlaps the help button",
+   "url": "https://linear.app/pigeonhole/issue/BUG-1018",
+   "camp": "platform",
+   "species": "wood",
+   "reports": 2,
+   "blocked": 0,
+   "r24": 0,
+   "prev24": 0,
+   "avg": 0,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tier": 0,
+   "rank": 26,
+   "mover": null,
+   "trend": "quiet",
+   "created": 1797548632,
+   "status": "Triage",
+   "hold": null,
+   "cluster": null,
+   "assignee": null,
+   "parts": [
+    "BUG-1018"
+   ],
+   "fighters": [],
+   "pr": null,
+   "next": {
+    "kind": "unowned",
+    "text": "no owner, not started"
+   },
+   "share": 0
+  }
+ ],
+ "biggest": [
+  "BUG-12",
+  "BUG-491",
+  "BUG-77",
+  "BUG-1060",
+  "BUG-233",
+  "BUG-903",
+  "BUG-318",
+  "BUG-640",
+  "BUG-41",
+  "BUG-877"
+ ],
+ "movers": [
+  "BUG-491",
+  "BUG-1060",
+  "BUG-955",
+  "BUG-903",
+  "BUG-318",
+  "BUG-12",
+  "BUG-815",
+  "BUG-877",
+  "BUG-1001",
+  "BUG-640"
+ ],
+ "fresh": [
+  {
+   "id": "BUG-1001",
+   "title": "Button to report a damaged box does nothing on old phones",
+   "url": "https://linear.app/pigeonhole/issue/BUG-1001",
+   "camp": "platform",
+   "created": 1798426032
+  },
+  {
+   "id": "BUG-1020",
+   "title": "Locker 14 reports itself open while closed",
+   "url": "https://linear.app/pigeonhole/issue/BUG-1020",
+   "camp": "data",
+   "created": 1798418832
+  },
+  {
+   "id": "BUG-1019",
+   "title": "Refund email quotes the wrong currency",
+   "url": "https://linear.app/pigeonhole/issue/BUG-1019",
+   "camp": "messages",
+   "created": 1798404432
+  },
+  {
+   "id": "BUG-1017",
+   "title": "Add a quiet-hours setting for reminders",
+   "url": "https://linear.app/pigeonhole/issue/BUG-1017",
+   "camp": "features",
+   "created": 1798382832
+  },
+  {
+   "id": "BUG-1016",
+   "title": "Label printer skips every third label",
+   "url": "https://linear.app/pigeonhole/issue/BUG-1016",
+   "camp": "submissions",
+   "created": 1798372032
+  }
+ ],
+ "slain": [
+  {
+   "id": "BUG-704",
+   "title": "Pickup screen froze on the second scan",
+   "url": "https://linear.app/pigeonhole/issue/BUG-704",
+   "camp": "platform",
+   "closed": 1798444032,
+   "how": "done"
+  },
+  {
+   "id": "BUG-655",
+   "title": "Two welcome emails for one sign-up",
+   "url": "https://linear.app/pigeonhole/issue/BUG-655",
+   "camp": "messages",
+   "closed": 1798422432,
+   "how": "done"
+  },
+  {
+   "id": "BUG-598",
+   "title": "Support a locker brand we no longer use",
+   "url": "https://linear.app/pigeonhole/issue/BUG-598",
+   "camp": "features",
+   "closed": 1798379232,
+   "how": "canceled"
+  }
+ ],
+ "todo": [
+  {
+   "id": "BUG-903",
+   "title": "Return labels are refused for parcels over five kilos",
+   "url": "https://linear.app/pigeonhole/issue/BUG-903",
+   "camp": "submissions",
+   "reports": 143,
+   "next": {
+    "kind": "merge",
+    "text": "PR #944 is green: merge it"
+   }
+  },
+  {
+   "id": "BUG-12",
+   "title": "Locker door stays shut after the courier confirms a drop-off in the app",
+   "url": "https://linear.app/pigeonhole/issue/BUG-12",
+   "camp": "submissions",
+   "reports": 514,
+   "next": {
+    "kind": "working",
+    "text": "a session is on it"
+   }
+  },
+  {
+   "id": "BUG-491",
+   "title": "Parcel count on the home screen disagrees with the list below it",
+   "url": "https://linear.app/pigeonhole/issue/BUG-491",
+   "camp": "data",
+   "reports": 388,
+   "next": {
+    "kind": "working",
+    "text": "PR #929 is open"
+   }
+  },
+  {
+   "id": "BUG-77",
+   "title": "Pickup code arrives twice, with two different numbers",
+   "url": "https://linear.app/pigeonhole/issue/BUG-77",
+   "camp": "messages",
+   "reports": 301,
+   "next": {
+    "kind": "working",
+    "text": "In Progress, no owner"
+   }
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "at": 1794684000000,
+ "board": true,
+ "roots": [
+  {
+   "id": "p-01a",
+   "kind": "question",
+   "title": "Why does the deploy step fail on main?",
+   "state": "open",
+   "author": "ada",
+   "repo": "github.com/example/server",
+   "replyCount": 2,
+   "createdMs": 1794680000000,
+   "expiresMs": 1794766400000,
+   "full": true,
+   "body": "The deploy job exits 1 after the migrate step since this morning. Nothing in my area changed.",
+   "paths": ["deploy/run.sh"],
+   "replies": [
+    {"id": "p-01b", "kind": "answer", "author": "bram", "body": "The migrate step needs the new env var; set DEPLOY_REGION.", "createdMs": 1794681000000},
+    {"id": "p-01c", "kind": "done", "author": "ada", "createdMs": 1794682000000}
+   ]
+  },
+  {
+   "id": "p-02a",
+   "kind": "need",
+   "title": "Review the search index change",
+   "state": "claimed",
+   "claimer": "cleo",
+   "author": "bram",
+   "repo": "github.com/example/app",
+   "replyCount": 1,
+   "createdMs": 1794681500000,
+   "expiresMs": 1794767900000,
+   "full": false
+  },
+  {
+   "id": "p-03a",
+   "kind": "find",
+   "title": "A warning on every reconnect",
+   "state": "open",
+   "author": "cleo",
+   "repo": "github.com/example/daemon",
+   "replyCount": 0,
+   "createdMs": 1794683000000,
+   "expiresMs": 1794769400000,
+   "full": true,
+   "body": "The daemon logs a warning on every reconnect.",
+   "links": [],
+   "replies": []
+  }
+ ]
+}
