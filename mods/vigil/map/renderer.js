@@ -7,7 +7,8 @@ import { appHome, exec, readTextFile, setShared, shared } from "herdr";
 import { C, island, LAY } from "../draw/ui.js";
 
 const DECLINED = "vigil.staysFlat"; // the file the person said no to; a later release asks again
-const LOOK = 'uname -sm; if [ -x "$1" ]; then (shasum -a 256 "$1" 2>/dev/null || sha256sum "$1") | cut -d" " -f1; fi';
+const LOOK = `uname -sm
+if [ -x "$1" ]; then (shasum -a 256 "$1" 2>/dev/null || sha256sum "$1") | cut -d" " -f1; cat "$1.sha256" 2>/dev/null; fi`;
 const FETCH = `set -e
 mkdir -p "$(dirname "$1")"
 trap 'rm -f "$1.new"' EXIT
@@ -15,17 +16,19 @@ curl -fsSL --proto "=https" --proto-redir "=https" --max-time 180 -o "$1.new" "$
 got=$( (shasum -a 256 "$1.new" 2>/dev/null || sha256sum "$1.new") | cut -d" " -f1)
 if [ "$got" != "$3" ]; then echo "that is not the file this version of Vigil was released with" >&2; exit 1; fi
 chmod +x "$1.new"
-mv "$1.new" "$1"`;
+mv "$1.new" "$1"
+printf "%s\\n" "$3" > "$1.sha256"`;
 const sh = (script, ...args) => exec("/bin/sh", ["-c", script, "sh", ...args], { timeout: 200000 });
 
-// What could be fetched for this computer, or null: built from source, there already, declined, or no file for it.
+// What could be fetched for this computer, or null: there already, built by the person (it is not the file we once
+// fetched), declined, or no file for it.
 export async function rendererOffer(path) {
   const text = await readTextFile(`${appHome()}/mods/vigil/renderer.json`);
   if (!text) return null;
   const pins = JSON.parse(text),
-    [machine, has] = (await sh(LOOK, path)).stdout.trim().split("\n"),
+    [machine, has, fetched] = (await sh(LOOK, path)).stdout.trim().split("\n"),
     file = pins.files[machine];
-  return !file || file.sha256 === has || shared(DECLINED) === file.sha256
+  return !file || file.sha256 === has || (has && has !== fetched) || shared(DECLINED) === file.sha256
     ? null
     : { ...file, url: pins.from + file.name };
 }

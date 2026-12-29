@@ -144,6 +144,14 @@ export const live = {
       );
   },
 
+  // Every region is at its largest and there are still more terminals than hexes: said when the number changes.
+  warnFull(cx) {
+    const n = this.model.homeless;
+    if (n === this.fullSaid) return;
+    this.fullSaid = n;
+    if (n) this.say(`The map is full: ${n} of your terminals ${n > 1 ? "are" : "is"} not on it.`, "bad", cx);
+  },
+
   staleWords() {
     if (!this.loadedAt) return "";
     const s = Math.round((Date.now() - this.loadedAt) / 1000);

@@ -14,10 +14,15 @@ const LOAD_TIMEOUT_MS = 20000; // a snapshot takes about a second; one that has 
 export const SHARED_BOX = "/data/vigil/shared",
   SHARED_POLL_MS = 1000;
 
+const hasAtlasFolder = async () =>
+  (await exec("/bin/sh", ["-c", '[ -d "$1" ]', "sh", home() + "/.local/state/atlas"], { timeout: 5000 })).code === 0;
+
 // Methods of the map (../main.js).
 export const data = {
   // atlas when it is installed, else Herdr alone (alone.js): decided by the first snapshot, until the next reload.
+  // Other programs are called atlas too (two database tools): ours has its folder, without it none is ever run.
   async atlas(args, stdin, timeout = 60000) {
+    if (!this.alone && !this.snap && !(await hasAtlasFolder())) this.goAlone();
     if (this.alone) return this.alone.call(args, stdin);
     const bin = home() + "/.local/bin/atlas";
     if (stdin != null)
@@ -33,10 +38,14 @@ export const data = {
       return await exec("atlas", args, { timeout });
     } catch (e) {
       if (this.snap || !(await this.noAtlas(bin, e))) throw e;
-      this.alone = new Alone();
-      if (shared("vigil.sideOpen") == null) this.sideOpen = false; // the right panel is atlas's, mostly
+      this.goAlone();
       return this.alone.call(args, stdin);
     }
+  },
+
+  goAlone() {
+    this.alone = new Alone();
+    if (shared("vigil.sideOpen") == null) this.sideOpen = false; // the right panel is atlas's, mostly
   },
 
   // Not installed, rather than a laptop too busy to start it (then the map waits for atlas, as ever).
@@ -74,6 +83,7 @@ export const data = {
         this.pin(cx);
         this.growFallows(cx);
         this.warnOverlap(cx);
+        this.warnFull(cx);
         this.arrived(cx);
       } catch (e) {
         if (gen !== this.loadGen) return;

@@ -119,6 +119,7 @@ export async function readTextFile(p) {
 }
 export function exec(cmd, args) {
   ctl.execs.push([cmd, ...args]);
+  if (args[1] === '[ -d "$1" ]') return Promise.resolve({ code: ctl.noAtlasFolder ? 1 : 0, stdout: "", stderr: "" });
   if (ctl.noAtlas && cmd.endsWith("atlas")) return Promise.reject(new Error(`cannot start ${cmd}: ${ctl.noAtlas}`));
   if (cmd === "herdr-app")
     return Promise.resolve({ code: 0, stderr: "", ...ctl.herdrDo(args[1], JSON.parse(args[2])) });

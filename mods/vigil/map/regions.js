@@ -1,4 +1,5 @@
 // Regions: their menu, their size, moving them by hand.
+import { newId, slug } from "./alone.js";
 import { InputState } from "gpui-base";
 import { movable } from "./parts.js";
 import * as G from "../model/geo.js";
@@ -113,11 +114,7 @@ export const regions = {
             isle = isl;
           }
         }
-    const guess =
-      name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "") || "region"; // atlas's id for it
+    const guess = this.alone ? newId(this.snap.regions, name) : slug(name); // the id it will get
     this.placing.add(guess);
     cx.spawn(async (cx) => {
       const fail = (r) => {

@@ -144,6 +144,18 @@ test("it is offered where it is missing, and nowhere else", async () => {
   assert.ok(await rendererOffer(baker)); // the no was to the other one
 });
 
+test("one the person built is left alone; one fetched for an earlier version is offered the new one", async () => {
+  release(pinned("a later one"));
+  mkdirSync(join(ctl.home, "data/vigil/bin"), { recursive: true });
+  writeFileSync(baker, PROGRAM);
+  chmodSync(baker, 0o755);
+  assert.equal(await rendererOffer(baker), null);
+  release(pinned());
+  await fetchRenderer(baker, { url: "https://example.test/v1/vigil-bake", sha256: sha(PROGRAM) });
+  release(pinned("a later one"));
+  assert.ok(await rendererOffer(baker));
+});
+
 test("a fetched file is kept only if it is the one released, and then it runs", async () => {
   release(pinned("something else"));
   await assert.rejects(fetchRenderer(baker, await rendererOffer(baker)), /not the file this version/);

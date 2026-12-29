@@ -3,7 +3,7 @@
 import { registerHooks } from "node:module";
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -272,6 +272,17 @@ test("without atlas the map opens on Herdr's own data and keeps where everything
   assert.deepEqual(at(await open()), at(v)); // the next start: the same map
 });
 
+test("another program called atlas is never run", async () => {
+  Object.assign(ctl, { noAtlas: null, noAtlasFolder: true, execs: [] });
+  const v = await open();
+  ctl.noAtlasFolder = false;
+  assert.ok(v.alone);
+  assert.deepEqual(
+    ctl.execs.filter(([cmd]) => cmd.endsWith("atlas")),
+    [],
+  );
+});
+
 test("a laptop too busy to start atlas waits for it, never a second map", async () => {
   ctl.noAtlas = "Resource temporarily unavailable (os error 35)";
   const v = await open();
@@ -279,18 +290,86 @@ test("a laptop too busy to start atlas waits for it, never a second map", async 
   assert.match(v.err, /temporarily/);
 });
 
-test("after a restart of herdr-core its new terminals do not take the old ones' places", async () => {
+test("after a crash or a reboot everyone is back where they stood; a place whose terminal is gone is free", async () => {
   await open();
+  const before = kept().chars;
   ctl.hcReply = () => ({ code: 0, stdout: JSON.stringify({ holder: { instance: "run-2" } }), stderr: "" });
+  ctl.panes = ctl.panes.filter((p) => p.terminal !== "t3");
   const { m } = await new Alone().load();
-  assert.deepEqual([m.chars, m.regions[0].id, !!m.regions[0].at], [{}, "space-s1", true]);
+  const { t3, ...rest } = before;
+  assert.ok(t3);
+  assert.deepEqual([m.run, m.chars], ["run-2", rest]);
+});
+
+test("a core that does not answer at first is asked again", async () => {
+  const a = new Alone(),
+    reply = ctl.hcReply;
+  ctl.hcReply = () => ({ code: 1, stdout: "", stderr: "busy" });
+  assert.equal((await a.load()).m.run, null);
+  ctl.hcReply = reply;
+  assert.equal((await a.load()).m.run, "run-1");
+});
+
+test("a map.json with parts missing gets them back", async () => {
+  mkdirSync(join(ctl.home, "data/vigil"), { recursive: true });
+  writeFileSync(join(ctl.home, "data/vigil/map.json"), JSON.stringify({ regions: [{ id: "mine", name: "Mine" }] }));
+  const v = await open();
+  assert.equal(v.err, null);
+  assert.ok(v.model.provOf.mine && v.model.provOf.fallows);
+});
+
+test("however many terminals there are, everyone who fits on some land is on the map", async () => {
+  const crowd = (n) => {
+    ctl.spaces = [
+      space(
+        "s1",
+        "shop",
+        Array.from({ length: n }, (_, i) => "tab" + i),
+      ),
+    ];
+    ctl.panes = ctl.spaces[0].tabs.map((t, i) => pane("t" + (i + 1), t.id, ZSH));
+    ctl.agents = [];
+    ctl.terminals = ctl.panes.map((p) => ({ address: p.terminal }));
+  };
+  crowd(3);
+  const v = await open();
+  for (const n of [14, 19, 40, 90, 150]) {
+    crowd(n);
+    v.refresh(cx);
+    await settle();
+    await settle();
+    assert.deepEqual([v.model.ents.length, v.model.homeless, v.model.overlaps.length], [n, 0, 0], String(n));
+  }
+  crowd(260);
+  v.refresh(cx);
+  await settle();
+  assert.ok(v.model.homeless > 0);
+  assert.match(v.flash.text, new RegExp(`The map is full: ${v.model.homeless} of your terminals are not on it`));
+  const out = v.model.byId.t260;
+  assert.equal(out.cell, undefined);
+  v.enter(out, cx);
+  assert.equal(v.inside, null);
+});
+
+test("a region may have any name but its neighbour's and the map's own terminal window's", () => {
+  const m = empty(),
+    add = (name) => apply(m, ["region", "add", name]);
+  assert.deepEqual(["日本", "🚀", "Side projects", "Side Projects!"].map(add), [
+    "region",
+    "region-2",
+    "side-projects",
+    "side-projects-2",
+  ]);
+  assert.throws(() => add("🚀"), /exists/);
+  assert.throws(() => add("Shell"), /pick another/);
+  assert.throws(() => apply(m, ["region", "rename", "region", "Shell"]), /pick another/);
 });
 
 test("a map.json that cannot be read is said, not started over", async () => {
   await open();
   writeFileSync(join(ctl.home, "data/vigil/map.json"), "{ broken");
   const r = await new Alone().call(["seen", "t1"]);
-  assert.match(r.stderr, /map\.json is not valid JSON/);
+  assert.match(r.stderr, /map\.json can't be read/);
   assert.equal(readFileSync(join(ctl.home, "data/vigil/map.json"), "utf8"), "{ broken");
 });
 
@@ -363,8 +442,11 @@ test("? opens the help on its keys, the arrows turn its pages, any other key clo
   press(v, "right");
   assert.deepEqual([v.showHelp, v.helpPage, v.sel], [true, "signs", sel]); // the last page; the map stays where it is
   assert.doesNotThrow(() => v.render(cx));
-  press(v, "t");
-  assert.deepEqual([v.showHelp, v.tactic], [false, true]);
+  v.select(v.model.byId.t5, cx);
+  ctl.hcs.length = 0;
+  press(v, "g"); // a quick reply's letter: it puts the help away and types nothing
+  await settle();
+  assert.deepEqual([v.showHelp, ctl.hcs], [false, []]);
   v.toggleHelp(cx);
   assert.equal(v.helpPage, "keys");
 });

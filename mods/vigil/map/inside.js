@@ -237,6 +237,7 @@ export const inside = {
     e = e || this.model?.byId[this.sel];
     if (!e) return this.cycle(1, cx);
     if (this.theirs(e, cx)) return;
+    if (!e.cell) return this.say(`${e.nick} has no hex: the map is full. Close or park a few.`, "bad", cx);
     this.revealAfter = null;
     if (this.inside && this.inside !== e.id) this.prevIn = this.inside;
     this.inside = e.id;

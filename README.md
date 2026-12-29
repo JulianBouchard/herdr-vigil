@@ -31,7 +31,7 @@ To remove it, switch back and delete `layouts/vigil.*`, `mods/vigil`, `themes/vi
 
 At first the map is flat hexes. The mountains, the sea and the characters are painted on your computer by a small program (`renderer/`, Rust, under 2 MB). Vigil asks before it fetches it from this repository's releases and keeps it only if its checksum is the one in `mods/vigil/renderer.json`. Say no and the map works the same, flat.
 
-To build it yourself instead:
+To build it yourself instead (then Vigil never offers a download):
 
 ```bash
 cd renderer && cargo build --release
@@ -44,8 +44,9 @@ There are builds for Macs with Apple Silicon and for Linux (x86-64 and arm64). O
 
 - Reads Herdr's own data: spaces, tabs, terminals, each agent's status. It does not read your conversations.
 - Types into a terminal only when you send a quick reply. Starts, focuses and closes terminals when you ask.
-- Runs `herdr-app`, `hc`, `open` (links), `curl` (that one download) and the renderer. Looks for a program called `atlas`, an add-on that isn't published yet, and works without it.
+- Runs `herdr-app`, `hc`, `open` (links), `curl` (that one download) and the renderer. Works with an add-on called `atlas` that isn't published yet, if its folder `~/.local/state/atlas` is there. Another program of that name is never run.
 - Goes online once: to fetch the renderer, after you say yes. No telemetry.
+- Keeps one Herdr space of its own, named "Shell", for the terminal window behind `` ⌃` ``. It is not on the map; neither is a space of yours with that name.
 - Writes to `data/vigil/` in Herdr's folder: your arrangement (`map.json`) and the painted pictures.
 
 ## Keys

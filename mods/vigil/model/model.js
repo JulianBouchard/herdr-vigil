@@ -62,6 +62,7 @@ export function build(snap, live, now, team, isleAt) {
     merge,
     ring: main.concat(merge),
     unplaced,
+    homeless: ents.filter((e) => !e.cell).length,
     pins,
     grow: roomForParked(ents, provs, provOf.fallows),
     overlaps: overlapsOf(provs),

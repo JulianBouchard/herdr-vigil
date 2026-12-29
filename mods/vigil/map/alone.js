@@ -39,7 +39,7 @@ const BANDS = ["hot", "today", "dormant"],
   REASONS = ["asks", "finished"];
 
 const remote = (id) => String(id).includes("/"); // a space or a terminal on another machine
-const slug = (name) =>
+export const slug = (name) =>
   name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -50,6 +50,8 @@ const base = (path) =>
     .filter(Boolean)
     .pop() || "";
 const reserved = (id) => RESERVED.some((r) => r.id === id);
+const hexes = (R) => 3 * R * (R + 1) + 1,
+  comfortable = (R) => Math.floor(hexes(R) * 0.8); // how many a region takes, some of it being water
 const roomFor = (n) => (n <= 12 ? undefined : n <= 26 ? 3 : n <= 45 ? 4 : SIZE_MAX); // a radius with room for n and a few more
 
 // ------------------------------------------------------------------ the arrangement (map.json)
@@ -87,6 +89,7 @@ export function follow(m, S, count = {}) {
     put(r, "size", roomFor(count[s.id] || 0));
     m.regions.splice(m.regions.length - RESERVED.length, 0, r);
   }
+  for (const r of m.regions) grow(m, r, count[r.space] || 0);
   if (!S.some((s) => !remote(s.id))) return m;
   const closed = (id) => !remote(id) && !S.some((s) => s.id === id);
   for (const r of m.regions.filter((x) => x.space && closed(x.space)))
@@ -94,6 +97,15 @@ export function follow(m, S, count = {}) {
     else forget(m, r.id);
   m.dropped = m.dropped.filter((id) => !closed(id));
   return m;
+}
+// More terminals than its region takes: a larger one, where no other region is in the way.
+function grow(m, r, n) {
+  const R = r.size || 2,
+    to = roomFor(n) || 2;
+  if (!r.space || to <= R || n <= comfortable(R)) return;
+  const inTheWay = (o) =>
+    o !== r && o.id !== LANDING && o.at && r.at && hdist(o.at.q - r.at.q, o.at.r - r.at.r) <= (o.size || 2) + to;
+  if (!m.regions.some(inTheWay)) r.size = to;
 }
 function forget(m, id) {
   m.regions = m.regions.filter((r) => r.id !== id);
@@ -133,12 +145,28 @@ function unpark(m, id) {
   delete c.parked;
 }
 
+function nameFor(words) {
+  const name = (words || "").trim();
+  if (!name) throw new Error("a region needs a name");
+  if (name === DRAWER) throw new Error(`${DRAWER} is the name of the map's own terminal window: pick another`);
+  return name;
+}
+// A new region's id: its name in plain letters, numbered where another has that already ("日本" and "🚀" have none).
+export function newId(regions, name) {
+  const id = slug(name),
+    taken = new Set(regions.map((r) => r.id));
+  if (!taken.has(id)) return id;
+  let n = 2;
+  while (taken.has(`${id}-${n}`)) n++;
+  return `${id}-${n}`;
+}
+
 const REGION = {
-  add(m, [name]) {
-    const id = slug(name || "");
-    if (!(name || "").trim()) throw new Error("a region needs a name");
-    if (m.regions.some((r) => r.id === id)) throw new Error(`region ${id} exists`);
-    m.regions.splice(m.regions.length - RESERVED.length, 0, { id, name: name.trim() });
+  add(m, [words]) {
+    const name = nameFor(words),
+      id = newId(m.regions, name);
+    if (m.regions.some((r) => r.name === name)) throw new Error(`region ${name} exists`);
+    m.regions.splice(m.regions.length - RESERVED.length, 0, { id, name });
     return id;
   },
   rm(m, [id]) {
@@ -148,8 +176,7 @@ const REGION = {
     forget(m, id);
   },
   rename(m, [id, ...words]) {
-    if (!words.join(" ").trim()) throw new Error("a region needs a name");
-    regionOf(m, id).name = words.join(" ").trim();
+    regionOf(m, id).name = nameFor(words.join(" "));
   },
   move(m, [id, q, r], stdin) {
     const items = id === "--batch" ? JSON.parse(stdin) : [{ id, q, r }];
@@ -343,9 +370,19 @@ export function snapshot(m, d, now) {
       n.rank = i + 1;
     });
   const on = new Set(sessions.map((s) => s.id));
+  // more of them than the land takes: the Landing has room for the rest
+  const count = (here) => sessions.filter((s) => here(s.map.region)).length,
+    land = regions.filter((r) => !reserved(r.id)).reduce((n, r) => n + comfortable(r.size || 2), 0);
+  const over = Math.max(0, count((id) => !reserved(id)) - land),
+    ashore = regions.find((r) => r.id === LANDING);
+  if (over && ashore) ashore.size = Math.max(ashore.size || 2, roomFor(over + count((id) => id === LANDING)) || 2);
   // every space has land of its own: the Landing is there for whoever has none, or when there is nothing else
   const landing = (r) =>
-    r.id !== LANDING || r.space || regions.length === RESERVED.length || sessions.some((s) => s.map.region === LANDING);
+    r.id !== LANDING ||
+    r.space ||
+    over ||
+    regions.length === RESERVED.length ||
+    sessions.some((s) => s.map.region === LANDING);
   // while it was away its ground may have gone to another region: then it takes a free spot again
   const lost = (r) =>
     r.id === LANDING &&
@@ -381,14 +418,13 @@ async function herdrDo(command, args) {
 }
 
 export class Alone {
-  // The core's terminals live as long as its holder: another one (after a restart) numbers new terminals from t1
-  // again, so what was kept for the old ones is not theirs.
-  coreRun() {
-    return (this.running =
-      this.running ||
-      hc(["server", "status", "--json"])
+  // Which run of herdr-core this is, or null while it can't say (asked again next time).
+  async coreRun() {
+    if (!this.running)
+      this.running = await hc(["server", "status", "--json"])
         .then((r) => JSON.parse(r.stdout).holder?.instance || null)
-        .catch(() => null));
+        .catch(() => null);
+    return this.running;
   }
   async load() {
     const here = machines().find((x) => x.name === null);
@@ -399,12 +435,16 @@ export class Alone {
     let m = empty();
     if (text != null)
       try {
-        m = JSON.parse(text);
+        m = { ...m, ...JSON.parse(text) };
+        m.regions.push(...RESERVED.filter((r) => !m.regions.some((x) => x.id === r.id)).map((r) => ({ ...r })));
       } catch (e) {
-        throw new Error(`${appHome() + FILE} is not valid JSON (${e.message}): mend it, or delete it to start over`);
+        throw new Error(`${appHome() + FILE} can't be read (${e.message}): mend it, or delete it to start over`);
       }
+    // After a crash or a reboot Herdr brings its terminals back under the same names. One that is gone by then may
+    // give its name to a new terminal, so its place goes.
     if (run && m.run !== run) {
-      if (m.run) m.chars = Object.fromEntries(Object.entries(m.chars).filter(([id]) => remote(id)));
+      const here = new Set(panes().map((p) => p.terminal));
+      if (m.run) m.chars = Object.fromEntries(Object.entries(m.chars).filter(([id]) => remote(id) || here.has(id)));
       m.run = run;
     }
     const S = spaces();

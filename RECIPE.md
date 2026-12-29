@@ -43,7 +43,7 @@ Text is `#e6edf2`, quieter `#8fa1ad`. Warm colours are kept for what needs the p
 - `themes/vigil.json`, the terminals' colours; `keys.json`, the `layout:vigil` section.
 - Files worth knowing: `main.js` (state, start, what is drawn from back to front), `map/alone.js` (Herdr's data into a snapshot, and the arrangement in `data/vigil/map.json`), `model/model.js` (the snapshot into regions, characters and the queue; pure), `draw/world.js` (the map), `draw/vista.js` (the painted land), `draw/people.js` and `draw/units.js` (a character's look per state), `draw/tactic.js` (the flat view), `draw/help.js`, `map/renderer.js` (the download).
 - From Herdr: `spaces`, `panes`, `agents`, `terminals`, `machines`, `knownAgents`, `layout`, `focused`, `keys`, `nextCommand`, `shared`/`setShared`, `openOverlay`; `space.new`, `space.select`, `tab.new`, `tab.select`, `tab.close`, `pane.focus`, `pane.split`, `pane.go`, `pane.close`, `layout.set`, `layout.select`, `layout.resize`, `agent.focus`.
-- Programs: `herdr-app do`, `hc send`, `hc keys`, `hc server status`, `open` for links, `/bin/sh` and `curl` for the renderer, and `atlas`, an add-on it looks for first and works without.
+- Programs: `herdr-app do`, `hc send`, `hc keys`, `hc server status`, `open` for links, `/bin/sh` and `curl` for the renderer, and `atlas`, an add-on used only if `~/.local/state/atlas` exists.
 - **Art:** the flat sprites are SVGs in `mods/vigil/art`. The painted land and people are PNGs made on the person's computer by `renderer/` (Rust): the map writes `scene.json`, the renderer writes the land in tiles for each zoom level, and each character the first time it appears. It is downloaded only after the person says yes to "Paint the landscape?", and only the file whose SHA-256 is in `renderer.json` is kept.
 
 ## Watch out
@@ -52,7 +52,8 @@ Text is `#e6edf2`, quieter `#8fa1ad`. Warm colours are kept for what needs the p
 - There is no scale transform: a zoom lays everything out again, so sizes come from one number, a hex's width in px.
 - An element's children must be elements or strings: `false` prints "false".
 - `vigil-term` points at a terminal by its address (`layout.set`), because `agent.focus` only knows terminals that report a status. The keyboard needs asking for more than once after the layout changes.
-- Terminals are numbered from 1 again when `herdr-core` restarts: `map.json` remembers which run its places belong to, and drops the characters' places when it is another one. Regions stay.
+- After a crash or a reboot Herdr brings terminals back under the same names, so everyone stands where they stood. `map.json` remembers which run of `herdr-core` it was saved in: in another run, places whose terminal is gone are dropped, because a new terminal may get that name.
+- A region holds 19 hexes at first and grows with its terminals, up to 91, unless another region is in the way. Whoever finds no room stands in the Landing.
 - The Landing comes and goes; when it comes back its old ground may belong to another region.
 - The font for the wordmark is Iowan Old Style; without it Herdr falls back to its own.
 - Keys are for a Mac. On Linux `cmd` is Super. On Windows there is no renderer, the map stays flat.

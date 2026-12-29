@@ -219,8 +219,9 @@ export const acting = {
     this.send(e, a.send, cx);
   },
 
+  // Web pages only: `open` would start a program or a file just as well.
   openUrl(url, cx) {
-    if (!url) return;
+    if (!/^https?:\/\//i.test(url || "")) return;
     cx.spawn(async () => {
       try {
         await exec("open", [url]);

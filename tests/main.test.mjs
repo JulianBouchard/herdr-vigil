@@ -2070,3 +2070,16 @@ test("the wide panel keeps its sections and folds from its own icon; ⌘L still 
   );
   assert.equal(v.sideOpen, false);
 });
+
+test("a link opens a web page and nothing else", async () => {
+  const v = await open();
+  ctl.execs.length = 0;
+  for (const url of ["file:///etc/hosts", "/Applications/Calculator.app", "-aCalculator", "x-thing://do", "", null])
+    v.openUrl(url, cx);
+  v.openUrl("https://example.test/pull/7", cx);
+  await settle();
+  assert.deepEqual(
+    ctl.execs.filter(([cmd]) => cmd === "open"),
+    [["open", "https://example.test/pull/7"]],
+  );
+});

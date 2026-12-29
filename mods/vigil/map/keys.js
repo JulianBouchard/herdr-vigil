@@ -218,10 +218,7 @@ export const keyboard = {
     if (this.inside) return this.focusTerm(cx); // bare keys belong to the session
     if (this.showHelp && (k === "left" || k === "right"))
       return this.showPage(turnPage(this.helpPage, k === "left" ? -1 : 1, this.alone), cx);
-    if (this.showHelp && k !== "shift-/") {
-      this.showHelp = false;
-      this.redraw(cx);
-    }
+    if (this.showHelp) return this.toggleHelp(cx); // any other key only puts it away: a letter would be typed into an agent
     const arrow = ARROW[ev.key];
     if (k === "space") return this.cycle(1, cx);
     if (k === "shift-space") return this.cycle(-1, cx);

@@ -103,6 +103,7 @@ export default class Vigil extends View {
     this.pinTried = new Set();
     this.placing = new Set();
     this.overlapSaid = "";
+    this.fullSaid = 0;
     this.homeDir = home();
     this.team = { world: null, signals: null, dismissed: new Set(), board: null, lobby: null };
     this.teamText = { w: null, s: null, b: null, l: null };
